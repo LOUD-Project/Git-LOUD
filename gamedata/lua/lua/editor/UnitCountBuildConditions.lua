@@ -719,36 +719,22 @@ local T1 = categories.TECH1
 local T2 = categories.TECH2
 local T3 = categories.TECH3 - SUBCOMMANDER
 
-function BelowEngineerCapCheck(aiBrain, locationType, techLevel)
+-- the engineer cap of a base for a tech level: { category, capmult, caplimit }
+-- BelowEngineerCapCheck and AboveEngineerCapCheck use the same cap, so the Extra builders (Above)
+-- start where the normal builders (Below) stop
+local EngineerCapSettings = {
+    Tech1 = { T1, 500, 1 },
+    Tech2 = { T2, 400, 3 },
+    Tech3 = { T3, 350, 5 },
+    SCU   = { SUBCOMMANDER, 300, 10 },
+}
 
-    local catCheck = false
-    local capmult = 500     -- for every 500 units add 1
-    local caplimit = 1
-	
-    if techLevel == 'Tech1' then
-	
-        catCheck = T1
-		
-    elseif techLevel == 'Tech2' then
-	
-        catCheck = T2
-        capmult = 400
-        caplimit = 3
-		
-    elseif techLevel == 'Tech3' then
-	
-        catCheck = T3
-        capmult = 350
-        caplimit = 5
-		
-    elseif techLevel == 'SCU' then
-	
-        catCheck = SUBCOMMANDER
-        capmult = 300
-        caplimit = 10
-		
-    else
-	
+-- returns the number of engineers of that tech level at the base and the cap - or false for an invalid techLevel
+local function EngineerCap( aiBrain, locationType, techLevel )
+
+    local settings = EngineerCapSettings[techLevel]
+
+    if not settings then
         WARN('*AI WARNING: Invalid techLevel - ' .. techLevel)
         return false
     end
@@ -762,55 +748,25 @@ function BelowEngineerCapCheck(aiBrain, locationType, techLevel)
 	if aiBrain.StartingUnitCap > 1000 then
 	
         -- at 1000+ units add 1 engineer for every capmult - up to the cap limit --
-		capCheck = capCheck + LOUDMIN( 1 + LOUDFLOOR(( aiBrain.StartingUnitCap - 1000) / capmult ), caplimit)
+		capCheck = capCheck + LOUDMIN( 1 + LOUDFLOOR(( aiBrain.StartingUnitCap - 1000) / settings[2] ), settings[3])
 	end
 
-	return EntityCategoryCount( catCheck, BM.EngineerManager.EngineerList ) < capCheck
+	return EntityCategoryCount( settings[1], BM.EngineerManager.EngineerList ), capCheck
 end
 
+function BelowEngineerCapCheck(aiBrain, locationType, techLevel)
+
+    local count, capCheck = EngineerCap( aiBrain, locationType, techLevel )
+
+	return count and count < capCheck
+end
+
+-- used by the Extra builders - true once the normal cap is reached
 function AboveEngineerCapCheck(aiBrain, locationType, techLevel)
 
-    local catCheck = false
-    local capmult = 500
-	
-    if techLevel == 'Tech1' then
-	
-        catCheck = T1
-		
-    elseif techLevel == 'Tech2' then
-	
-        catCheck = T2
-        capmult = 300
-		
-    elseif techLevel == 'Tech3' then
-	
-        catCheck = T3
-        capmult = 250
-		
-    elseif techLevel == 'SCU' then
-	
-        catCheck = SUBCOMMANDER
-        capmult = 200
-		
-    else
-	
-        WARN('*AI WARNING: Invalid techLevel - ' .. techLevel)
-        return false
-    end
-    
-    local BM = aiBrain.BuilderManagers[locationType]
-	local capCheck = BM.BaseSettings.EngineerCount[techLevel]
-    
-    -- multiply the engineer limit by the AI multiplier - but insure it's never less than minimum (if multiplier is less than 1)
-    capCheck = MATHMAX( capCheck, LOUDFLOOR(capCheck * ( (aiBrain.CheatValue) * (aiBrain.CheatValue) )) )
+    local count, capCheck = EngineerCap( aiBrain, locationType, techLevel )
 
-	if aiBrain.StartingUnitCap > 1000 then
-	
-        -- at 1000+ units add 1 engineer for every capmult - up to a limit of 5 --
-		capCheck = capCheck + MATHMAX( 1 + LOUDFLOOR(( aiBrain.StartingUnitCap - 1000) / capmult ), 5) 
-	end
-
-	return EntityCategoryCount( catCheck, BM.EngineerManager.EngineerList ) >= capCheck
+	return count and count >= capCheck
 end
 
 function AdjacencyCheck( aiBrain, locationType, category, radius, testUnit )
