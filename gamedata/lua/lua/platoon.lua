@@ -1162,27 +1162,44 @@ Platoon = Class(PlatoonMethods) {
                 
                 -- this code provided by Delins
                 -- filter the markerlist for resultdistance and Check for Blocking
-                for _,v in markerlist do
-                
-                    Position = v.position
-                    
-                    v.resultdist = LOUDFLOOR( VDist2( Position[1],Position[3], location[1],location[3] ) )
-                    
-                    if CheckBlockingTerrain( location, Position, blockingcheck) then
-                        continue
-                    end
-                    
-                    -- this records the closest marker even if beyond the testdistance
-                    if v.resultdist < closest then
-                        closest = v.resultdist
-                        closestmark = v
-                    end
 
-                    -- this tables any good marker within testdistance
-                    if v.resultdist <= testdistance then
-                    
-                        counter = counter + 1
-                        temptable[counter] = v
+                -- a marker beyond 115% of the testdistance is never used - not tabled, and too far for the closest
+                -- marker fallback below - so its terrain check (the costly part) is skipped here
+                local fardistance = testdistance * 1.15
+
+                for _,v in markerlist do
+
+                    Position = v.position
+
+                    v.resultdist = LOUDFLOOR( VDist2( Position[1],Position[3], location[1],location[3] ) )
+
+                    if v.resultdist <= fardistance and not CheckBlockingTerrain( location, Position, blockingcheck) then
+
+                        -- this records the closest marker even if beyond the testdistance
+                        if v.resultdist < closest then
+                            closest = v.resultdist
+                            closestmark = v
+                        end
+
+                        -- this tables any good marker within testdistance
+                        if v.resultdist <= testdistance then
+
+                            counter = counter + 1
+                            temptable[counter] = v
+                        end
+                    end
+                end
+
+                -- no usable marker at all - check the far markers too, so that closest and closestmark
+                -- are the same as before (closest is reported in the warning below)
+                if counter == 0 and not closestmark then
+
+                    for _,v in markerlist do
+
+                        if v.resultdist > fardistance and v.resultdist < closest and not CheckBlockingTerrain( location, v.position, blockingcheck) then
+                            closest = v.resultdist
+                            closestmark = v
+                        end
                     end
                 end
                 
