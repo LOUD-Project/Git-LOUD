@@ -7,6 +7,7 @@ local AIFindBrainTargetAroundPoint      = import('/lua/ai/aiutilities.lua').AIFi
 local AIGetMarkerLocations              = import('/lua/ai/aiutilities.lua').AIGetMarkerLocations
 local GetOwnUnitsAroundPoint            = import('/lua/ai/aiutilities.lua').GetOwnUnitsAroundPoint
 local GetNumberOfOwnUnitsAroundPoint    = import('/lua/ai/aiutilities.lua').GetNumberOfOwnUnitsAroundPoint
+local GetOwnUnfinishedUnitsAroundPoint  = import('/lua/ai/aiutilities.lua').GetOwnUnfinishedUnitsAroundPoint
 
 local AltAIUtils = import('/lua/ai/altaiutilities.lua')
 
@@ -1032,11 +1033,11 @@ function UnfinishedUnits(aiBrain, locationType, category)
 
 	if aiBrain.BuilderManagers[locationType] then
 	
-		local unfinished = GetOwnUnitsAroundPoint(aiBrain, category, aiBrain.BuilderManagers[locationType].Position, 80 )
-	
+		-- GetOwnUnitsAroundPoint only returns finished units - the unfinished ones are needed here
+		local unfinished = GetOwnUnfinishedUnitsAroundPoint(aiBrain, category, aiBrain.BuilderManagers[locationType].Position, 80 )
+
 		for num, unit in unfinished do
 			if unit:GetFractionComplete() < 1 and GetGuards(aiBrain, unit) < 1 then
-				LOG("*AI DEBUG "..aiBrain.Nickname.." Unfinished structure detected at "..repr(locationType) )
 				return true
 			end
 		end
@@ -1060,11 +1061,14 @@ function GetGuards(aiBrain, Unit)
     
 	if UpgradesFrom and UpgradesFrom != 'none' then -- Used to filter out upgrading units
     
-		local oldCat = LOUDPARSE(UpgradesFrom)
-		local oldUnit = GetUnitsAroundPoint(aiBrain, oldCat, GetPosition(Unit), 0, 'Ally' )
-        
-		if oldUnit then
-			count = count + 1
+		-- only when that unit is really upgrading into this one (GetUnitsAroundPoint returns an empty table, not nil,
+		-- when it finds nothing - and with radius 0 it does not find the unit being upgraded from)
+		for _, oldUnit in GetUnitsAroundPoint(aiBrain, LOUDPARSE(UpgradesFrom), GetPosition(Unit), 1, 'Ally' ) do
+
+			if oldUnit.UnitBeingBuilt == Unit then
+				count = count + 1
+				break
+			end
 		end
 	end
     

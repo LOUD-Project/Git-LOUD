@@ -475,12 +475,13 @@ BuilderGroup {BuilderGroupName = 'Engineer Tasks', BuildersType = 'EngineerBuild
 
     -- unfinished structures
     Builder {BuilderName = 'Unfinished',
-	
+
         PlatoonTemplate = 'EngineerGeneral',
-        
+
 		PlatoonAddFunctions = { { LUTL, 'NameEngineerUnits'}, },
-        
-        PlatoonAIPlan = 'EngineerRepairAI',
+
+        -- finish own unfinished structures nobody is building (EngineerRepairAI only repairs finished ones)
+        PlatoonAIPlan = 'EngineerUnfinishedAI',
 		
         Priority = 740,
 		
@@ -494,8 +495,14 @@ BuilderGroup {BuilderGroupName = 'Engineer Tasks', BuildersType = 'EngineerBuild
             
             { UCBC, 'UnfinishedUnits', { 'LocationType', STRUCTURE }},
         },
-		
-        BuilderData = { },
+
+        -- as UnfinishedUnits: structures within 80 of the base
+        BuilderData = {
+            Assist = {
+                BeingBuiltCategories = { STRUCTURE },
+                Range = 80,
+            },
+        },
     },
 
     -- when there is nothing else to do assist AIR factories
