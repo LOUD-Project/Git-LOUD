@@ -855,7 +855,8 @@ function AdjacencyCheck( aiBrain, locationType, category, radius, testUnit )
 
             local targetSize = __blueprints[v.BlueprintID].Physics
             
-            local targetPos = v.CachePosition
+            -- a copy - CachePosition is the structure's own stored position (GetPosition returns it)
+            local targetPos = { v.CachePosition[1], v.CachePosition[2], v.CachePosition[3] }
 			
             targetPos[1] = targetPos[1] - (targetSize.SkirtSizeX* 0.5)
             targetPos[3] = targetPos[3] - (targetSize.SkirtSizeZ* 0.5)

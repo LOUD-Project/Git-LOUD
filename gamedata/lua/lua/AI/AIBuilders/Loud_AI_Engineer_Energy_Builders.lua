@@ -576,7 +576,7 @@ BuilderGroup {BuilderGroupName = 'Engineer Energy Storage Construction', Builder
 
 			{ LUTL, 'HaveGreaterThanUnitsWithCategory', { 0, HYDRO }},
 
-            { UCBC, 'AdjacencyCheck', { 'LocationType', 'HYDRO', 450, 'ueb1105' }},
+            { UCBC, 'AdjacencyCheck', { 'LocationType', 'HYDROCARBON', 450, 'ueb1105' }},
         },
 		
         BuilderType = { 'T1' },
