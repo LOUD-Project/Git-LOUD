@@ -200,7 +200,6 @@ end
 function HaveLessThanUnitsInCategoryBeingBuilt(aiBrain, numunits, category)
 
 	local LOUDENTITY = LOUDENTITY
-	local IsUnitState = IsUnitState
 	
     local unitlist = GetListOfUnits(aiBrain, categories.CONSTRUCTION, false )
 	local numBuilding = 0
@@ -208,23 +207,12 @@ function HaveLessThanUnitsInCategoryBeingBuilt(aiBrain, numunits, category)
     for _,unit in unitlist do
     
         local UnitBeingBuilt = unit.UnitBeingBuilt
-	
-        if not unit.Dead and IsUnitState( unit, 'Building') then
-		
-            if UnitBeingBuilt and not UnitBeingBuilt.Dead and LOUDENTITY( category, UnitBeingBuilt ) then
-				numBuilding = numBuilding + 1	
-            end
+
+        -- counted whether the unit is in the Building state or not (this was two checks, one for each state,
+        -- with the same test) - so a unit that is not building yet but has a UnitBeingBuilt counts as well
+        if not unit.Dead and UnitBeingBuilt and not UnitBeingBuilt.Dead and LOUDENTITY( category, UnitBeingBuilt ) then
+            numBuilding = numBuilding + 1
         end
-
-		-- hmm -- seems odd that we would test construction units that are NOT in a building state - but we do
-		-- this was likely to be a test of the engineers build queue
-		
-		if not unit.Dead and not IsUnitState( unit,'Building') then
-
-            if UnitBeingBuilt and not UnitBeingBuilt.Dead and LOUDENTITY( category, UnitBeingBuilt ) then
-				numBuilding = numBuilding + 1	
-            end
-		end
 
 		-- exit as soon as we pass the trigger
 		if numBuilding > numunits then
@@ -665,7 +653,9 @@ function LocationEngineerNeedsBuildingAssistanceInRange( aiBrain, locationType, 
 
 		for _,v in engUnits do
 		
-			if VDist2( engineerManagerPos[1], engineerManagerPos[3], GetPosition(v)[1], GetPosition(v)[3] ) <= unitRange then
+			local pos = GetPosition(v)
+
+			if VDist2( engineerManagerPos[1], engineerManagerPos[3], pos[1], pos[3] ) <= unitRange then
 			
 				return true
 			end
@@ -1022,7 +1012,14 @@ function DamagedStructuresInArea(aiBrain, locationtype)
 
 		local Structures = GetOwnUnitsAroundPoint( aiBrain, STRUCTURE, aiBrain.BuilderManagers[locationtype].Position, 80 )
         
-        return table.foreachi( Structures, function(index,v) if (not v.Dead) and v:GetHealthPercent() < .8 and (not v.BeingReclaimed) then return true end end ) != nil
+        for _, v in Structures do
+
+            if (not v.Dead) and v:GetHealthPercent() < .8 and (not v.BeingReclaimed) then
+                return true
+            end
+        end
+
+        return false
         
 	end
     
@@ -1223,7 +1220,7 @@ function ShieldDamaged(aiBrain, locationType)
 	
 		if not unit.Dead and unit:ShieldIsOn() then
 		
-			shieldPercent = (unit.MyShield:GetHealth() / unit.MyShield:GetMaxHealth())
+			local shieldPercent = (unit.MyShield:GetHealth() / unit.MyShield:GetMaxHealth())
 			
 			if shieldPercent < 1 then
 				return true
