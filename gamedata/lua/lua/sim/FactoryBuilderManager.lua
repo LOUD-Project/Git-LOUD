@@ -223,7 +223,11 @@ FactoryBuilderManager = Class(BuilderManager) {
 				factory:AddUnitCallback( factoryDestroyed,'OnKilled')				
 				
 				ForkThread( self.SetRallyPoint, self, factory )
-			
+
+				-- remove dead entries no callback has removed (a factory destroyed without OnKilled, e.g. while
+				-- upgrading) before this one is added
+				self:FactoryDestroyed( false )
+
 				LOUDINSERT(self.FactoryList, factory)
 
 				ForkThread( self.DelayBuildOrder, self, factory )
@@ -240,15 +244,22 @@ FactoryBuilderManager = Class(BuilderManager) {
     FactoryDestroyed = function(self, factory)
         
 		if self then
-		
-			for k,v in self.FactoryList do
-			
-				if (not v.EntityID) or v.Dead then
-				
-					LOUDREMOVE(self.FactoryList, k)
+
+            local FactoryList = self.FactoryList
+
+			-- backwards - removing an entry moves the following ones down, a forward loop would skip the next one
+			-- the factory itself is always removed - OnKilled runs before SetDead, so a killed factory is not Dead yet,
+			-- and a captured factory is neither dead nor without EntityID
+			for k = LOUDGETN(FactoryList), 1, -1 do
+
+				local v = FactoryList[k]
+
+				if v == factory or (not v.EntityID) or v.Dead then
+
+					LOUDREMOVE(FactoryList, k)
 
 				end
-                
+
 			end
 
 		end
@@ -496,14 +507,17 @@ FactoryBuilderManager = Class(BuilderManager) {
 		local counter = 0
 		local changed = false
         
-		for k,v in self.FactoryList do
-		
-			if v.EntityID then
-			
+		local FactoryList = self.FactoryList
+
+		-- backwards - removing an entry moves the following ones down, a forward loop would skip the next one
+		for k = LOUDGETN(FactoryList), 1, -1 do
+
+			if FactoryList[k].EntityID then
+
                counter = counter + 1
 			else
 
-				LOUDREMOVE(self.FactoryList, k)
+				LOUDREMOVE(FactoryList, k)
 				changed = true
 			end
 		end
