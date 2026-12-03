@@ -9917,7 +9917,7 @@ Platoon = Class(PlatoonMethods) {
             -- Move to target location and check self along the way -- try to call for transport if distant
             while PlatoonExists(aiBrain, self) and platPos and targetLocation and VDist3( platPos, targetLocation ) > 35 do
 
-                oldplatpos = LOUDCOPY(platPos)
+                local oldplatpos = LOUDCOPY(platPos)
 
 				WaitTicks(81)
                 
