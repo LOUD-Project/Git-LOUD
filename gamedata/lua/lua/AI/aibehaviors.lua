@@ -6507,7 +6507,7 @@ function NavalBombardAILOUD( self, aiBrain )
 
 	local EndMissionTime = LOUDFLOOR(LOUDTIME()) + MissionTime
 
-	local destination, path, target, targetposition
+	local destination, destinationpath, path, target, targetposition
 	local mythreat, targetlist, targetvalue, maxRange
 	local sthreat, ethreat, ecovalue, milvalue, value
 	local path, reason, pathlength, distancefactor
