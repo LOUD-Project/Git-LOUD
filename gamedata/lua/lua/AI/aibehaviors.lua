@@ -2177,7 +2177,7 @@ function NavalScoutingAI( self, aiBrain )
                     firstmove = false
 				else
 
-					units = GetPlatoonUnits(self)
+					local units = GetPlatoonUnits(self)
 
 					if units[1] and v then
 						IssuePatrol( units, v )
