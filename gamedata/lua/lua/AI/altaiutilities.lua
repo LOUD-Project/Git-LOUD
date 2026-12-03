@@ -184,8 +184,9 @@ function UnfinishedBody(self, eng, aiBrain)
         local unfinished = GetUnitsAroundPoint( aiBrain, category, position, range or 80, 'Ally' )
 	
         for num, unit in unfinished do
-        
-            if GetFractionComplete(unit) < 1 and GetGuards(aiBrain, unit) < 1 then 
+
+            -- only our own unfinished units, as the UnfinishedUnits condition that starts this
+            if not unit.Dead and unit.Army == aiBrain.ArmyIndex and GetFractionComplete(unit) < 1 and GetGuards(aiBrain, unit) < 1 then
                 return unit
             end
             
@@ -1429,11 +1430,14 @@ function GetGuards( aiBrain, Unit)
 	
 	if UpgradesFrom and UpgradesFrom != 'none' then -- Used to filter out upgrading units
 	
-		local oldCat = LOUDPARSE(UpgradesFrom)
-		local oldUnit = GetUnitsAroundPoint( aiBrain, oldCat, GetPosition(Unit), 0, 'Ally' )
-		
-		if oldUnit then
-			count = count + 1
+		-- only when that unit is really upgrading into this one (GetUnitsAroundPoint returns an empty table, not nil,
+		-- when it finds nothing - and with radius 0 it does not find the unit being upgraded from)
+		for _, oldUnit in GetUnitsAroundPoint( aiBrain, LOUDPARSE(UpgradesFrom), GetPosition(Unit), 1, 'Ally' ) do
+
+			if oldUnit.UnitBeingBuilt == Unit then
+				count = count + 1
+				break
+			end
 		end
 		
 	end
