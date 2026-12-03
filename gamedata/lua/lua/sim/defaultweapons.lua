@@ -790,6 +790,8 @@ DefaultProjectileWeapon = Class(Weapon) {
 
                 LOUDSTATE(self, self.WeaponPackingState)
 
+                -- ChangeState ends this thread - the rest of IdleState runs once the weapon is packed
+                return
             end
             
             if ScenarioInfo.WeaponStateDialog then
