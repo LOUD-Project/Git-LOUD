@@ -115,6 +115,9 @@ local TrashBag = TrashBag
 local TrashAdd = TrashBag.Add
 local TrashDestroy = TrashBag.Destroy
 
+-- audio keys checked on every unit created (All Your Voice) - built once here instead of per unit
+local EnemyUnitDetectedKeys = { 'EnemyUnitDetectedUEF', 'EnemyUnitDetectedAeon', 'EnemyUnitDetectedCybran', 'EnemyUnitDetectedSeraphim' }
+
 --LOG('entity_methods.__index = ',EntityMethods.__index,' ',repr(EntityMethods))
 --LOG(' URGH ',repr(moho))
 --LOG('scripttask_methods.__index = ',moho.ScriptTask_methods.__index,' ',repr(moho.ScriptTask_methods))
@@ -413,9 +416,9 @@ Unit = Class(UnitMethods) {
         -- then this should only be launched if that is the case - instead of every unit        
         if ArmyIsCivilian( aiBrain.ArmyIndex ) == false then
 
-            for _,faction in {'UEF', 'Aeon', 'Cybran', 'Seraphim'} do
+            for _,audiokey in EnemyUnitDetectedKeys do
 
-                if bp.Audio['EnemyUnitDetected'..faction] then
+                if bp.Audio[audiokey] then
 
                     self.SeenEver = {}
                     self.SeenEverDelay = {}

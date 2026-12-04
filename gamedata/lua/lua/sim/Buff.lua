@@ -1068,16 +1068,9 @@ end
 local RefreshInstant = { Health = true, Energy = true, FuelRatio = true }
 local RefreshTwoStep = { MaxHealth = true, ShieldHealth = true }
 
-function RefreshBuff(unit, buffName)
-
-    local def = Buffs[buffName]
-
-    local ubt = unit.Buffs and unit.Buffs.BuffTable
-    local data = def and ubt and ubt[def.BuffType] and ubt[def.BuffType][buffName]
-
-    if not data then
-        return false
-    end
+-- can this buff be refreshed in place (see RefreshBuff), or does it need RemoveBuff + ApplyBuff
+-- depends only on the buff definition, so a caller refreshing many units can work it out once
+function IsSimpleRefresh(def)
 
     local simple = not (def.Duration and def.Duration > 0) and not def.Effects and not def.Icon and def.Stacks != 'REPLACE'
                    and not def.OnBuffAffect and not def.OnApplyBuff and not def.OnBuffRemove
@@ -1091,6 +1084,25 @@ function RefreshBuff(unit, buffName)
                 break
             end
         end
+    end
+
+    return simple
+end
+
+-- simple (optional): the result of IsSimpleRefresh for this buff, if the caller already has it
+function RefreshBuff(unit, buffName, simple)
+
+    local def = Buffs[buffName]
+
+    local ubt = unit.Buffs and unit.Buffs.BuffTable
+    local data = def and ubt and ubt[def.BuffType] and ubt[def.BuffType][buffName]
+
+    if not data then
+        return false
+    end
+
+    if simple == nil then
+        simple = IsSimpleRefresh(def)
     end
 
     if not simple then
