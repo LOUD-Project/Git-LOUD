@@ -177,6 +177,10 @@ function ReclaimablesInAreaMass(aiBrain, locType, range)
     return false
 end
 
+-- sorted order of the mass point list per base - the points do not move, so it only changes when the list does
+-- kept only when all distances differ: then the sorted order is unique, the same as sorting again
+local MassPointOrder = {}
+
 function CanBuildOnMassAtRange(aiBrain, locationType, mindistance, maxdistance, tMin, tMax, tRings, tType, maxNum )
 
     if aiBrain.BuilderManagers[locationType] then
@@ -210,7 +214,62 @@ function CanBuildOnMassAtRange(aiBrain, locationType, mindistance, maxdistance, 
             return ka < kb
         end
         
-        LOUDSORT( markerlist, DOSORT )
+        local orders = MassPointOrder[markerlist]
+
+        if not orders then
+            orders = {}
+            MassPointOrder[markerlist] = orders
+        end
+
+        local key = baseposition[1]..' '..baseposition[2]..' '..baseposition[3]
+        local known = orders[key]
+        local count = table.getn(markerlist)
+
+        if known and known.count == count and known.order then
+
+            -- other code reads this shared list in the order the last sort left it - so write that order back
+            local order = known.order
+
+            for i = 1, count do
+                markerlist[i] = order[i]
+            end
+
+        else
+
+            LOUDSORT( markerlist, DOSORT )
+
+            if not known or known.count != count then
+
+                -- keep the order only when no two points have the same distance to the base
+                local unique = true
+                local last, d
+
+                for i = 1, count do
+
+                    d = VDist3( markerlist[i].Position, baseposition )
+
+                    if last and d == last then
+                        unique = false
+                        break
+                    end
+
+                    last = d
+                end
+
+                local order
+
+                if unique then
+
+                    order = {}
+
+                    for i = 1, count do
+                        order[i] = markerlist[i]
+                    end
+                end
+
+                orders[key] = { count = count, order = order }
+            end
+        end
 
 		local CanBuildStructureAt = CanBuildStructureAt
     
