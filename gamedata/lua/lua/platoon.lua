@@ -7906,7 +7906,29 @@ Platoon = Class(PlatoonMethods) {
             end
             
             -- get all T2/T3 mexs within radius of home            
-            local Mexs = GetOwnUnitsAroundPoint(aiBrain, categories.MASSEXTRACTION - categories.TECH1, homepos, cons.Radius)
+            -- the same units as GetOwnUnitsAroundPoint, in the same order (entity id), taken from the army list
+            -- instead of an area query over the whole radius (the area query costs about 0.6 ms)
+            local Mexs = {}
+
+            do
+                local counter = 0
+                local rr = cons.Radius * cons.Radius
+                local p
+
+                for _,v in aiBrain:GetListOfUnits( categories.MASSEXTRACTION - categories.TECH1, false ) do
+
+                    -- like the area query: not dead, not already destroyed, finished, closer than the radius
+                    if not v.Dead and not v:BeenDestroyed() and v:GetFractionComplete() == 1 then
+
+                        p = v.CachePosition
+
+                        if VDist2Sq( homepos[1],homepos[3], p[1],p[3] ) < rr then
+                            counter = counter + 1
+                            Mexs[counter] = v
+                        end
+                    end
+                end
+            end
             
             if not Mexs or eng.Dead then
 			
