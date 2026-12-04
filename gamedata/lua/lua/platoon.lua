@@ -7092,86 +7092,68 @@ Platoon = Class(PlatoonMethods) {
         local timeAlive = 0
 		local stuckCount = 0
 
-        local closest, closeDist, energycount, ents, entType, masscount, num, oldClosest, reclaimables, recPos,  rectable, recType, tempdist, unitPos
-		
+        local closest, closeDist, ents, entType, isEnergy, isMass, oldClosest, recPos, rectable, tempdist, unitPos
+
+        -- only these two reclaim types are searched (any other ReclaimType finds nothing and returns to base, as before)
+        local wantMass = reclaimtype == 'Mass'
+        local wantEnergy = reclaimtype == 'Energy'
+
 		if not aiBrain.BadReclaimables then
 			aiBrain.BadReclaimables = {}
 		end
-        
+
 		local eng = GetPlatoonUnits(self)[1]
-		
+
         while PlatoonExists(aiBrain,self) do
-		
+
 			-- this gives us all the reclaimables in a rectangle
             ents = AIGetReclaimablesAroundLocation( aiBrain, self.BuilderLocation, reclaimrange )
-			
+
             if not ents[1] then
                 return self:SetAIPlan('ReturnToBaseAI',aiBrain)
             end
-			
-			reclaimables = { Mass = {}, Energy = {} }
 
+            -- one pass over the reclaimables, in their original order - checks if anything is reclaimable at all and
+            -- finds the closest one of the wanted type (same result as building the Mass and Energy lists first)
 			rectable = false
 
-			masscount = 0
-			energycount = 0
-			
-            for _,v in ents do
-			
-				if not aiBrain.BadReclaimables[v] then
-			
-					if v.MassReclaim and v.MassReclaim > 0 then
-
-						masscount = masscount + 1					
-						reclaimables.Mass[masscount] = v
-                        
-						rectable = true
-					end
-					
-					if v.EnergyReclaim and v.EnergyReclaim > 0 then
-
-						energycount = energycount + 1					
-						reclaimables.Energy[energycount] = v
-                        
-						rectable = true
-					end
-				end
-				
-            end
-            
-			if not rectable then
-				return self:SetAIPlan('ReturnToBaseAI',aiBrain)
-			end
-			
             unitPos = GetPlatoonPosition(self)
-            recPos = nil
-            
+
             closest = false
 
-			for num, recType in reclaimables do
-            
-				if num == reclaimtype then
-                
-					for _,v in recType do
-                    
-						recPos = v:GetCachePosition()
-					
-						if recPos and unitPos then
-                        
-							tempDist = VDist2Sq( unitPos[1],unitPos[3], recPos[1],recPos[3] )
-						
-							if ( ( not closest or tempDist < closeDist ) and ( not oldClosest or closest != oldClosest ) ) then
-								closest = v
-								entType = num
-								closeDist = tempDist
-							end
-						end
-					end
+            for _,v in ents do
+
+				if not aiBrain.BadReclaimables[v] then
+
+                    isMass = v.MassReclaim and v.MassReclaim > 0
+                    isEnergy = v.EnergyReclaim and v.EnergyReclaim > 0
+
+                    if isMass or isEnergy then
+
+                        rectable = true
+
+                        if (wantMass and isMass) or (wantEnergy and isEnergy) then
+
+                            recPos = v:GetCachePosition()
+
+                            if recPos and unitPos then
+
+                                tempdist = VDist2Sq( unitPos[1],unitPos[3], recPos[1],recPos[3] )
+
+                                if ( ( not closest or tempdist < closeDist ) and ( not oldClosest or closest != oldClosest ) ) then
+                                    closest = v
+                                    entType = reclaimtype
+                                    closeDist = tempdist
+                                end
+                            end
+                        end
+                    end
 				end
-				
-                if closest then
-                    break
-				end
+
+            end
+
+			if not rectable then
+				return self:SetAIPlan('ReturnToBaseAI',aiBrain)
 			end
 			
 			if timeAlive >= reclaimtime then
