@@ -1712,7 +1712,7 @@ function SetPrimarySeaAttackBase( aiBrain )
                 end
 			
 				-- here is the distance calculation based on Water movement
-                path,reason,pathlength = PlatoonGenerateSafePathToLOUD( aiBrain, 'FindPrimarySeaAttackPlanner'..v.BaseName, 'Water', v.Position, goal, 10000, 200)
+                path,reason,pathlength = PlatoonGenerateSafePathToLOUD( aiBrain, 'FindPrimarySeaAttackPlanner'..v.BaseName, 'Water', v.Position, goal, 10000, 256)
 
                 if AttackPlanDialog then
                     LOG( dialog.." using path "..repr(path).." on tick "..GetGameTick())
