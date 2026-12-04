@@ -13,6 +13,23 @@ local GetArmyUnitCostTotal  = GetArmyUnitCostTotal
 local GetListOfUnits        = moho.aibrain_methods.GetListOfUnits
 local LOUDGETN              = table.getn
 
+-- GetListOfUnits returns ALL units of the category - its 'needToBeIdle' and 'requireBuilt' arguments have no effect
+-- in the engine. This counts only the living, finished ones: a factory being upgraded is the old factory plus an
+-- unfinished new one, a scout still in the factory is not there yet.
+local function CountFinished( aiBrain, category )
+
+    local counter = 0
+
+    for _, u in GetListOfUnits( aiBrain, category, false, true ) do
+
+        if not u.Dead and u:GetFractionComplete() == 1 then
+            counter = counter + 1
+        end
+    end
+
+    return counter
+end
+
 local TECH1             = categories.TECH1
 local TECH2             = categories.TECH2
 local TECH3             = categories.TECH3
@@ -117,7 +134,7 @@ local HaveLessThanThreeT2AirFactory = function( self, aiBrain )
 		
 	end
 	
-	if LOUDGETN( GetListOfUnits( aiBrain, FACTORY * AIRT2UP, false, true )) <= 3 then
+	if CountFinished( aiBrain, FACTORY * AIRT2UP ) <= 3 then
 	
 		return self.OldPriority or self.Priority, true
 		
@@ -134,7 +151,7 @@ local HaveLessThanThreeT3AirFactory = function( self, aiBrain )
         return 10, true
     end
 
-	if LOUDGETN( GetListOfUnits( aiBrain, FACTORY * AIRT3, false, true )) <= 3 then
+	if CountFinished( aiBrain, FACTORY * AIRT3 ) <= 3 then
 	
 		return self.OldPriority or self.Priority, true
 		
@@ -172,7 +189,7 @@ BuilderGroup {BuilderGroupName = 'Factory Production Air - Scouts', BuildersRest
                 return 10, true
             end
 	
-            if LOUDGETN( GetListOfUnits( aiBrain, FACTORY * AIRT2UP, false, true )) > 0 then
+            if CountFinished( aiBrain, FACTORY * AIRT2UP ) > 0 then
                 return 0, false
             end
 	
@@ -180,7 +197,7 @@ BuilderGroup {BuilderGroupName = 'Factory Production Air - Scouts', BuildersRest
                 return 10, true
             end
             
-            if LOUDGETN( GetListOfUnits( aiBrain, AIRSCOUT, false, true )) < 2 then
+            if CountFinished( aiBrain, AIRSCOUT ) < 2 then
                 return 610, true
             end
             
@@ -220,11 +237,11 @@ BuilderGroup {BuilderGroupName = 'Factory Production Air - Scouts', BuildersRest
                 return 11, true
             end
 	
-            if LOUDGETN( GetListOfUnits( aiBrain, FACTORY * AIRT3, false, true )) > 0 then
+            if CountFinished( aiBrain, FACTORY * AIRT3 ) > 0 then
                 return 0, false
             end
             
-            if LOUDGETN( GetListOfUnits( aiBrain, AIRSCOUT, false, true )) < 2 then
+            if CountFinished( aiBrain, AIRSCOUT ) < 2 then
                 return 610, true
             end
             
@@ -619,7 +636,7 @@ BuilderGroup {BuilderGroupName = 'Factory Production Air - Transports', Builders
         
         PriorityFunction = function(self, aiBrain)
 	
-            if LOUDGETN( GetListOfUnits( aiBrain, FACTORY * AIRT2UP, false, true )) > 0 then
+            if CountFinished( aiBrain, FACTORY * AIRT2UP ) > 0 then
                 return 0, false
             end
        
@@ -657,7 +674,7 @@ BuilderGroup {BuilderGroupName = 'Factory Production Air - Transports', Builders
         
         PriorityFunction = function(self, aiBrain)
 	
-            if LOUDGETN( GetListOfUnits( aiBrain, FACTORY * AIRT2UP, false, true )) < 2 then
+            if CountFinished( aiBrain, FACTORY * AIRT2UP ) < 2 then
                 return 10, false
             end
           
@@ -706,7 +723,7 @@ BuilderGroup {BuilderGroupName = 'Factory Production Air - Transports', Builders
         
         PriorityFunction = function(self, aiBrain)
 	
-            if LOUDGETN( GetListOfUnits( aiBrain, FACTORY * AIRT2UP, false, true )) < 2 then
+            if CountFinished( aiBrain, FACTORY * AIRT2UP ) < 2 then
                 return 10, false
             end
         

@@ -225,7 +225,8 @@ function FinishAIChat(data)
             
 			for k,v in engies do
 			
-				if not v:IsDead() and v:GetParent() == v then
+				-- GetListOfUnits ignores its 'idle' argument - so check here that the engineer is finished and idle
+				if not v:IsDead() and v:GetParent() == v and v:GetFractionComplete() == 1 and v:IsIdleState() then
 					
 					if v.NotBuildingThread then
 						continue

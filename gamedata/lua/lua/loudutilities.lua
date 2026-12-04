@@ -420,11 +420,30 @@ function AISortScoutingAreas( aiBrain, list )
 	
 end
 
+-- GetListOfUnits returns ALL units of the category - its 'needToBeIdle' and 'requireBuilt' arguments have no effect
+-- in the engine. This keeps only the living, finished ones (an extractor being upgraded is the old extractor plus
+-- an unfinished new one - without this both counted).
+local function FinishedUnits( units )
+
+    local finished = {}
+    local counter = 0
+
+    for _, u in units do
+
+        if not u.Dead and u:GetFractionComplete() == 1 then
+            counter = counter + 1
+            finished[counter] = u
+        end
+    end
+
+    return finished
+end
+
 -- if the AI has its share of mass points
 function HasMassPointShare( aiBrain, multiple )
 
-    local units = GetListOfUnits( aiBrain, ECONOMIC, false, true)
-    
+    local units = FinishedUnits( GetListOfUnits( aiBrain, ECONOMIC, false, true) )
+
     local extractorCount = 0
     
     if units[1] then
@@ -447,7 +466,7 @@ end
 -- a variant of the above
 function NeedMassPointShare( aiBrain, multiple )
 
-    local units = GetListOfUnits( aiBrain, ECONOMIC, false, true)
+    local units = FinishedUnits( GetListOfUnits( aiBrain, ECONOMIC, false, true) )
     
     local extractorCount = 0
 	
@@ -817,9 +836,9 @@ function SpawnWaveThread( aiBrain )
 
 	while initialUnits do
     
-		local T3AirFacs = GetListOfUnits( aiBrain, T3AIRFACS, false, true )
-	
-        -- the spawnwave cannot happen unless a T3 Air Factory is present
+		local T3AirFacs = FinishedUnits( GetListOfUnits( aiBrain, T3AIRFACS, false, true ) )
+
+        -- the spawnwave cannot happen unless a (finished) T3 Air Factory is present
 		if LOUDGETN(T3AirFacs) == 0 then
             LOG("*AI DEBUG "..aiBrain.Nickname.." spawnwave disabled - no factory")
 
@@ -2664,8 +2683,16 @@ function TeleportLocationBlocked( self, targetPos )
 	
 		if aiBrain.ArmyIndex != brain.ArmyIndex and not IsAlly( aiBrain.ArmyIndex, brain.ArmyIndex ) then
 		
-			unitList = GetListOfUnits( brain, categories.ANTITELEPORT, false, true)
-			
+			-- GetListOfUnits ignores its 'requireBuilt' argument - only finished anti-teleport units block
+			unitList = {}
+
+			for _, u in GetListOfUnits( brain, categories.ANTITELEPORT, false, true) do
+
+				if not u.Dead and u:GetFractionComplete() == 1 then
+					LOUDINSERT( unitList, u )
+				end
+			end
+
             if CheckBlockingAntiTeleport( self:GetPosition(), targetPos ) then
                 return true
 			end
