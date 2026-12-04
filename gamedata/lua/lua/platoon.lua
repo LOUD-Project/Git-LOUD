@@ -892,7 +892,12 @@ Platoon = Class(PlatoonMethods) {
 
         local PathFindingDialog         = ScenarioInfo.PathFindingDialog or false
 
-        local dialog = "*AI DEBUG "..aiBrain.Nickname.." PathFind "..repr(platoon.BuilderName or platoon).." "..repr(platoon.BuilderInstance).." "..platoonLayer
+        -- only built when the dialog is on - every use below is inside 'if PathFindingDialog'
+        local dialog
+
+        if PathFindingDialog then
+            dialog = "*AI DEBUG "..aiBrain.Nickname.." PathFind "..repr(platoon.BuilderName or platoon).." "..repr(platoon.BuilderInstance).." "..platoonLayer
+        end
 
         local GetPlatoonUnits           = GetPlatoonUnits
 		local GetUnitsAroundPoint       = GetUnitsAroundPoint
