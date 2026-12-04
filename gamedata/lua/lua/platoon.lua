@@ -3908,91 +3908,92 @@ Platoon = Class(PlatoonMethods) {
             
             -- marker is false when no path was found (or the move thread did not start)
             if platLoc and marker then
-                distance = VDist3( platLoc, marker )
+                local distance = VDist3( platLoc, marker )
                 oldPlatPos = LOUDCOPY(platLoc)
+
+				-- TRAVEL TO THE MARKER POINT -- Check exit parameters along the way
+                -- marker, distance and guardtime are plain values - the engine call PlatoonExists comes last
+                while marker and distance > UntRadius and guardtime < guardTimer and PlatoonExists(aiBrain,self) do
+
+                    if platLoc then
+
+                        -- is mission timer expired --
+                        if marker and (LOUDTIME() - CreationTime ) > MissionTimer then
+                            guardtime = guardTimer
+                            marker = false
+                            break
+                        end
+  			
+						if marker and StrCat and StrTrigger then
+				
+							if self:GuardPointStructureCheck( aiBrain, marker, StrCat, StrRadius, PFaction, StrMin, StrMax) then
+						
+								marker = false
+								break
+							end
+						end
+				
+						if marker and UntCat and UntTrigger then
+				
+							if self:GuardPointUnitCheck( aiBrain, marker, UntCat, UntRadius, PFaction, UntMin, UntMax) then
+						
+								marker = false
+								break
+							end
+						end
+
+                        if marker and UnitToGuard and (UnitToGuard.Dead or not PlatoonExists(aiBrain,PlatoonToGuard)) then
+                    
+                            LOG("*AI DEBUG "..aiBrain.Nickname.." "..self.BuilderName.." Unit/Platoon ToGuard is dead")
+                        
+                            PlatoonToGuard = false
+                            UnitToGuard = false
+                            marker = false
+                            break
+                        end
+				
+						if marker and self:CheckForStuckPlatoon( platLoc, oldPlatPos ) then
+				
+							StuckCount = StuckCount + 1
+					
+							-- if stuck count > 4 (about 32 seconds) then process out the stuck units
+							if marker and StuckCount > 3 then
+					
+								if self:ProcessStuckPlatoon( marker ) then
+							
+									StuckCount = 0
+								else
+						
+									marker = false
+                                    guardtime = guardTimer
+									break
+								end
+							end	
+						else
+					
+                            oldPlatPos = LOUDCOPY(platLoc)
+							StuckCount = 0
+						end
+
+                    end
+              
+                    if marker and guardtime < guardTimer then
+
+                        WaitTicks(32)
+                    
+                        platLoc = GetPlatoonPosition(self) or false
+
+                        if platLoc then
+                            distance = VDist3( platLoc, marker )
+                        else
+                            marker = false
+                        end
+                    end
+                
+				end
             else
                 marker = false
             end
-
-			-- TRAVEL TO THE MARKER POINT -- Check exit parameters along the way
-			while PlatoonExists(aiBrain,self) and marker and distance > UntRadius and guardtime < guardTimer do
-
-                if platLoc then
-
-                    -- is mission timer expired --
-                    if marker and (LOUDTIME() - CreationTime ) > MissionTimer then
-                        guardtime = guardTimer
-                        marker = false
-                        break
-                    end
-  			
-					if marker and StrCat and StrTrigger then
-				
-						if self:GuardPointStructureCheck( aiBrain, marker, StrCat, StrRadius, PFaction, StrMin, StrMax) then
-						
-							marker = false
-							break
-						end
-					end
-				
-					if marker and UntCat and UntTrigger then
-				
-						if self:GuardPointUnitCheck( aiBrain, marker, UntCat, UntRadius, PFaction, UntMin, UntMax) then
-						
-							marker = false
-							break
-						end
-					end
-
-                    if marker and UnitToGuard and (UnitToGuard.Dead or not PlatoonExists(aiBrain,PlatoonToGuard)) then
-                    
-                        LOG("*AI DEBUG "..aiBrain.Nickname.." "..self.BuilderName.." Unit/Platoon ToGuard is dead")
-                        
-                        PlatoonToGuard = false
-                        UnitToGuard = false
-                        marker = false
-                        break
-                    end
-				
-					if marker and self:CheckForStuckPlatoon( platLoc, oldPlatPos ) then
-				
-						StuckCount = StuckCount + 1
-					
-						-- if stuck count > 4 (about 32 seconds) then process out the stuck units
-						if marker and StuckCount > 3 then
-					
-							if self:ProcessStuckPlatoon( marker ) then
-							
-								StuckCount = 0
-							else
-						
-								marker = false
-                                guardtime = guardTimer
-								break
-							end
-						end	
-					else
-					
-                        oldPlatPos = LOUDCOPY(platLoc)
-						StuckCount = 0
-					end
-
-                end
-              
-                if marker and guardtime < guardTimer then
-
-                    WaitTicks(32)
-                    
-                    platLoc = GetPlatoonPosition(self) or false
-
-                    if platLoc then
-                        distance = VDist3( platLoc, marker )
-                    else
-                        marker = false
-                    end
-                end
-                
-			end
 		
 			-- If Exit parameters have been met -- bypass guard cycle --
 			if guardtime >= guardTimer then
