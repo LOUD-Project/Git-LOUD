@@ -568,7 +568,8 @@ local function GetNumberOfUnitsBeingBuilt( aiBrain, location, buildingCategory, 
 
     local BM = aiBrain.BuilderManagers[location]
 
-    local filterUnits = GetOwnUnitsAroundPoint( aiBrain, builderCategory, BM.Position, range or BM.Radius )
+    local position = BM.Position
+    local radius = range or BM.Radius
 
     local LOUDENTITY = LOUDENTITY
     local LOUDGETN = LOUDGETN
@@ -576,15 +577,28 @@ local function GetNumberOfUnitsBeingBuilt( aiBrain, location, buildingCategory, 
 
 	local counter = 0
 
-    for k,v in filterUnits do
-		
+    -- same units as GetOwnUnitsAroundPoint (living, finished, own army), checked in the same loop - no list in between
+    if not (builderCategory and position and radius) then
+        return counter
+    end
+
+    local ArmyIndex = aiBrain.ArmyIndex
+
+    for k,v in GetUnitsAroundPoint( aiBrain, builderCategory, position, radius, 'Ally' ) or {} do
+
+        if v.Dead or v.Army != ArmyIndex or v:GetFractionComplete() != 1 then
+
+            continue
+
+        end
+
 		if not v.DesiresAssist or not v.UnitBeingBuilt then
 			
 			continue
 
 		end
 
-        if (not IsUnitState(v, 'Building')) and not v.Upgrading then
+        if not v.Upgrading and (not IsUnitState(v, 'Building')) then
 			
             continue
 
@@ -967,12 +981,19 @@ function DamagedStructuresInArea(aiBrain, locationtype)
 
 	if aiBrain.BuilderManagers[locationtype] then
 
-		local Structures = GetOwnUnitsAroundPoint( aiBrain, STRUCTURE, aiBrain.BuilderManagers[locationtype].Position, 80 )
-        
-        for _, v in Structures do
+        local position = aiBrain.BuilderManagers[locationtype].Position
 
-            if (not v.Dead) and v:GetHealthPercent() < .8 and (not v.BeingReclaimed) then
-                return true
+        -- same units as GetOwnUnitsAroundPoint (living, finished, own army), checked in the same loop - no list in
+        -- between, and the search stops at the first damaged structure
+        if position then
+
+            local ArmyIndex = aiBrain.ArmyIndex
+
+            for _, v in GetUnitsAroundPoint( aiBrain, STRUCTURE, position, 80, 'Ally' ) or {} do
+
+                if (not v.Dead) and v.Army == ArmyIndex and v:GetFractionComplete() == 1 and (not v.BeingReclaimed) and v:GetHealthPercent() < .8 then
+                    return true
+                end
             end
         end
 
@@ -990,8 +1011,9 @@ function UnfinishedUnits(aiBrain, locationType, category)
 		-- GetOwnUnitsAroundPoint only returns finished units - the unfinished ones are needed here
 		local unfinished = GetOwnUnfinishedUnitsAroundPoint(aiBrain, category, aiBrain.BuilderManagers[locationType].Position, 80 )
 
+		-- every unit in this list is already below complete (GetOwnUnfinishedUnitsAroundPoint keeps fraction != 1)
 		for num, unit in unfinished do
-			if unit:GetFractionComplete() < 1 and GetGuards(aiBrain, unit) < 1 then
+			if GetGuards(aiBrain, unit) < 1 then
 				return true
 			end
 		end
@@ -999,6 +1021,8 @@ function UnfinishedUnits(aiBrain, locationType, category)
     
 	return false
 end
+
+local UpgradesFromCategories = {}
 
 function GetGuards(aiBrain, Unit)
 
@@ -1014,10 +1038,18 @@ function GetGuards(aiBrain, Unit)
 	end
     
 	if UpgradesFrom and UpgradesFrom != 'none' then -- Used to filter out upgrading units
-    
+
+		-- the category of a blueprint id never changes - parsed once per id
+		local UpgradesFromCategory = UpgradesFromCategories[UpgradesFrom]
+
+		if not UpgradesFromCategory then
+			UpgradesFromCategory = LOUDPARSE(UpgradesFrom)
+			UpgradesFromCategories[UpgradesFrom] = UpgradesFromCategory
+		end
+
 		-- only when that unit is really upgrading into this one (GetUnitsAroundPoint returns an empty table, not nil,
 		-- when it finds nothing - and with radius 0 it does not find the unit being upgraded from)
-		for _, oldUnit in GetUnitsAroundPoint(aiBrain, LOUDPARSE(UpgradesFrom), GetPosition(Unit), 1, 'Ally' ) do
+		for _, oldUnit in GetUnitsAroundPoint(aiBrain, UpgradesFromCategory, GetPosition(Unit), 1, 'Ally' ) do
 
 			if oldUnit.UnitBeingBuilt == Unit then
 				count = count + 1
@@ -1049,7 +1081,8 @@ function MassExtractorHasStorageAndLessDefense(aiBrain, locationType, mindistanc
 		
 		if distance >= (mindistance*mindistance) then
 			
-			if GetNumberOfOwnUnitsAroundPoint(aiBrain, MASSSTORAGE, mexposition, 5) >= minstorageunits then
+			-- a count is never below 0 - with no storage required (e.g. Integrated Storage) the engine query is skipped
+			if minstorageunits <= 0 or GetNumberOfOwnUnitsAroundPoint(aiBrain, MASSSTORAGE, mexposition, 5) >= minstorageunits then
 
 				return GetNumUnitsAroundPoint(aiBrain, defensecategory, mexposition, 20, 'Ally') < maxdefenses
 			end
