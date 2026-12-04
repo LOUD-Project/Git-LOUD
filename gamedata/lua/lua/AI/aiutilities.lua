@@ -485,7 +485,7 @@ function GetOwnUnitsAroundPoint( aiBrain, category, location, radius )
 	
 		for k,v in units do
 	
-			if (not v.Dead) and GetFractionComplete(v) == 1 and v.Army == ArmyIndex then
+			if (not v.Dead) and v.Army == ArmyIndex and GetFractionComplete(v) == 1 then
 
 				counter = counter + 1            
 				mlist[counter] = v
@@ -511,7 +511,7 @@ function GetOwnUnfinishedUnitsAroundPoint( aiBrain, category, location, radius )
 	
 		for k,v in units do
 	
-			if (not v.Dead) and GetFractionComplete(v) != 1 and v.Army == ArmyIndex then
+			if (not v.Dead) and v.Army == ArmyIndex and GetFractionComplete(v) != 1 then
 
 				counter = counter + 1            
 				mlist[counter] = v
@@ -562,7 +562,7 @@ function GetOwnUnitsAroundPointWithThreatCheck( aiBrain, category, location, rad
 
     for k,v in GetUnitsAroundPoint( aiBrain, category, location, radius, 'Ally' ) do
 	
-        if (not v.Dead) and GetFractionComplete(v) == 1 and v.Army == ArmyIndex then
+        if (not v.Dead) and v.Army == ArmyIndex and GetFractionComplete(v) == 1 then
 
 			if tmin and tmax then
 			
@@ -598,7 +598,7 @@ function GetNumberOfOwnUnitsAroundPoint( aiBrain, category, location, radius )
 	
         if not v.Dead then
 		
-			if GetFractionComplete(v) == 1 and v.Army == ArmyIndex then
+			if v.Army == ArmyIndex and GetFractionComplete(v) == 1 then
 				counter = counter + 1
 			end
         end
