@@ -580,7 +580,7 @@ Unit = Class(UnitMethods) {
 				if blip != nil then
 
 					-- if the unit has been visually identified play the audio cue
-					if IsSeenEver( blip, index ) and self.SeenEver[index] == false and self.SeenEverDelay[index] == 0 then
+					if self.SeenEver[index] == false and self.SeenEverDelay[index] == 0 and IsSeenEver( blip, index ) then
 
 						GetArmyBrain(index):EnemyUnitDetected(audio['EnemyUnitDetectedUEF'], self:GetPosition())
 
@@ -801,7 +801,7 @@ Unit = Class(UnitMethods) {
 	-- all these Extra Caps functions come from Domino Mod Support
 	AddExtraCap = function(self, Cap)
 	
-		if string.sub(Cap,1,8) == 'RULEETC_' and AvailableToggles[Cap] then 
+		if AvailableToggles[Cap] and string.sub(Cap,1,8) == 'RULEETC_' then 
 			if not UnitData[self:GetEntityId()].Data[Cap] then
 				self.Sync[Cap] = true
 				self.Sync[Cap.. '_state'] = AvailableToggles[Cap].initialState
@@ -813,7 +813,7 @@ Unit = Class(UnitMethods) {
 	
 	RemoveExtraCap = function(self, Cap)
 	
-		if string.sub(Cap,1,8) == 'RULEETC_' and AvailableToggles[Cap] then 
+		if AvailableToggles[Cap] and string.sub(Cap,1,8) == 'RULEETC_' then 
 			if UnitData[self:GetEntityId()].Data[Cap] then 
 				self.Sync[Cap] = false
 				self.Sync[Cap .. '_state'] = AvailableToggles[Cap].initialState
@@ -825,7 +825,7 @@ Unit = Class(UnitMethods) {
 	
 	GetExtraBit = function(self, Cap)
 	
-		if string.sub(Cap,1,8) == 'RULEETC_' and AvailableToggles[Cap] then 
+		if AvailableToggles[Cap] and string.sub(Cap,1,8) == 'RULEETC_' then 
 			if not UnitData[self:GetEntityId()].Data[Cap] then
 				LOG('DMOD --> No Toggle exists on the unit by the name of ' .. Cap)
 			else
@@ -844,7 +844,7 @@ Unit = Class(UnitMethods) {
 	
 	SetExtraBit = function(self, Cap, Param)
 	
-		if string.sub(Cap,1,8) == 'RULEETC_' and AvailableToggles[Cap] then
+		if AvailableToggles[Cap] and string.sub(Cap,1,8) == 'RULEETC_' then
 			if not UnitData[self:GetEntityId()].Data[Cap] then
 				LOG('DMOD --> No Toggle exists on the unit by the name of ' .. Cap)
 			else
@@ -1478,7 +1478,7 @@ Unit = Class(UnitMethods) {
             self:DoOnDamagedCallbacks(instigator)
 			
 			-- from BrewLAN -- reduces bomb damage against bombers in the air
-			if EntityCategoryContains(categories.BOMBER, self) and self:GetCurrentLayer() == 'Air' and damageType == 'NormalBomb' then
+			if damageType == 'NormalBomb' and EntityCategoryContains(categories.BOMBER, self) and self:GetCurrentLayer() == 'Air' then
 				amount = amount * 0.05
 			end
 --[[
@@ -3731,11 +3731,11 @@ Unit = Class(UnitMethods) {
 		
 		recharge = 1 + (recharge * 10)	-- convert to ticks from seconds
 
-        while ShouldWatchIntel(self, bpVal) and not self.Dead do
+        while not self.Dead and ShouldWatchIntel(self, bpVal) do
 		
             WaitTicks(21)
 			
-            if GetEconomyStored( aiBrain, 'ENERGY' ) < bpVal and not self.Dead then
+            if not self.Dead and GetEconomyStored( aiBrain, 'ENERGY' ) < bpVal then
 				
 				local a,b,c
 
@@ -3772,7 +3772,7 @@ Unit = Class(UnitMethods) {
 
 				-- we wait here until there is enough power to turn back on
 				-- checking every recharge period
-				while GetEconomyStored( aiBrain, 'ENERGY' ) < bpVal and not self.Dead do
+				while not self.Dead and GetEconomyStored( aiBrain, 'ENERGY' ) < bpVal do
 
 					WaitTicks(recharge + 1)
 				end

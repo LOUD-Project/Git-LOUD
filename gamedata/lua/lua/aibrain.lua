@@ -399,7 +399,7 @@ function SetAIDebug(data)
                 
                     LOG("*AI DEBUG "..brain.Nickname.." BrainType is "..repr(brain.BrainType).." Civilian is "..repr(ArmyIsCivilian(brain.ArmyIndex)) )
                 
-                    if brain.BrainType == 'AI' and (not ArmyIsCivilian(brain.ArmyIndex)) and not brain.IntelDebugThread then
+                    if brain.BrainType == 'AI' and not brain.IntelDebugThread and (not ArmyIsCivilian(brain.ArmyIndex)) then
                         brain.IntelDebugThread = ForkThread( LoudUtils.DrawIntel, brain, 50)
                     end
                 end
@@ -1265,7 +1265,7 @@ AIBrain = Class(moho.aibrain_methods) {
 					
 				else
                 
-                    if v.BrainType == 'AI' and ( not IsAlly(self.ArmyIndex, v:GetArmyIndex() ) and v.NumOpponents and self.ArmyIndex != v:GetArmyIndex() and not v:IsDefeated()) then
+                    if v.BrainType == 'AI' and ( v.NumOpponents and not IsAlly(self.ArmyIndex, v:GetArmyIndex() ) and self.ArmyIndex != v:GetArmyIndex() and not v:IsDefeated()) then
 
                         v.NumOpponents = v.NumOpponents - 1
                     

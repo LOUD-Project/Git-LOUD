@@ -718,7 +718,7 @@ function CreateDialog(over, inLobby, exitBehavior, useCover, modStatus)
         else
             modStatus[v.uid].checked = false
         end
-        if IsModExclusive(v.uid) and modStatus[v.uid].checked then
+        if modStatus[v.uid].checked and IsModExclusive(v.uid) then
             exclusiveModSelected = v.uid
         end
     end
@@ -1145,7 +1145,7 @@ function CreateDialog(over, inLobby, exitBehavior, useCover, modStatus)
                             local sound = Sound({Cue = 'UI_Mini_MouseDown', Bank = 'Interface',})
                             PlaySound(sound)
                             if modStatus[self.uid].cantoggle then
-                                if IsModExclusive(modInfo.uid) and not self.enabled then
+                                if not self.enabled and IsModExclusive(modInfo.uid) then
                                     HandleExclusiveClick(self)
                                 else
                                     if exclusiveModSelected then

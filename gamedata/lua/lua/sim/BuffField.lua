@@ -172,7 +172,7 @@ BuffField = Class(Entity) {
 		local Owner = self:GetOwner()
 		local Army = Owner.Army
         
-        if self.FieldVisualEmitter and type(self.FieldVisualEmitter) == 'string' and self.FieldVisualEmitter != '' then
+        if self.FieldVisualEmitter and self.FieldVisualEmitter != '' and type(self.FieldVisualEmitter) == 'string' then
 
             if not Owner.BuffFieldEffectsBag then
                 Owner.BuffFieldEffectsBag = {}
@@ -181,7 +181,7 @@ BuffField = Class(Entity) {
             LOUDINSERT( Owner.BuffFieldEffectsBag, CreateAttachedEmitter(Owner, bp.AttachBone, Army, self.FieldVisualEmitter):ScaleEmitter(bp.VisualScale or self.VisualScale) )
         end
 		
-		if self.AmbientEffects and type(self.AmbientEffects) == 'string' and self.AmbientEffects != '' then
+		if self.AmbientEffects and self.AmbientEffects != '' and type(self.AmbientEffects) == 'string' then
 
 			if not Owner.BuffFieldEffectsBag then
                 Owner.BuffFieldEffectsBag = {}
@@ -372,7 +372,7 @@ BuffField = Class(Entity) {
 					if not unit.BuffFieldThreadHandle[Name] then
 						
 						-- all bufffields (atm) don't affect themselves
-						if Owner and IsUnit(unit) and Field and bp and unit != Owner then
+						if Owner and Field and bp and unit != Owner and IsUnit(unit) then
 						
 							-- this is here just to trap odd situation where a unit
 							-- no longer appears to be a valid unit ?

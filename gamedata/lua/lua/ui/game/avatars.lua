@@ -165,7 +165,7 @@ function CreateAvatar(unit)
     
     bg.Update = function(self)
 	
-        if bg.units[1]:IsIdle() and not bg.idle then
+        if not bg.idle and bg.units[1]:IsIdle() then
 		
             if not bg.idle then
 			

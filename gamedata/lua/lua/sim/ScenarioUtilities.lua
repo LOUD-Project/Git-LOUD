@@ -1201,7 +1201,7 @@ function InitializeSkirmishSystems(self)
         for i, playerInfo in ArmyBrains do
             
             -- If this AI is allied to a human, disable resource sharing
-            if IsAlly(i, self.ArmyIndex) and playerInfo.BrainType == 'Human' then
+            if playerInfo.BrainType == 'Human' and IsAlly(i, self.ArmyIndex) then
                 
                 self:SetResourceSharing(false)
                 break

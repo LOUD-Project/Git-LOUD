@@ -1304,7 +1304,7 @@ function AIFindBrainNukeTargetInRangeSorian( aiBrain, launcher, maxRange, atkPri
 					retAntis = antiNukes
                     distance = VDist3( position, unitPos )
 					
-				elseif (not retUnit or (distance and VDist3( position, unitPos ) < distance)) and not dupTarget then
+				elseif not dupTarget and (not retUnit or (distance and VDist3( position, unitPos ) < distance)) then
 				
 					for i=-1,1 do
 					

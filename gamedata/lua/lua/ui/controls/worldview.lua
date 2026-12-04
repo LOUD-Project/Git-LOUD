@@ -568,7 +568,7 @@ WorldView = Class(moho.UIWorldView, Control) {
 --]]    
     DisplayPing = function(self, pingData)
 	
-        if not self:IsHidden() and pingData.Location then
+        if pingData.Location and not self:IsHidden() then
 		
             local coords = self:Project(Vector(pingData.Location[1], pingData.Location[2], pingData.Location[3]))
 			
@@ -915,7 +915,7 @@ WorldView = Class(moho.UIWorldView, Control) {
 	
         self.PingVis = show
 		
-        if not self:IsHidden() and self.Markers then
+        if self.Markers and not self:IsHidden() then
 		
             for index, marks in self.Markers do
 			

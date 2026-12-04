@@ -1525,7 +1525,7 @@ function SetAvailableOrders(availableOrders, availableToggles, newSelection)
 
     SetAvailableOrdersMod(availableOrders, availableToggles, newSelection)
 
-    if table.getn(currentSelection) == 0 and controls.bg.Mini then
+    if controls.bg.Mini and table.getn(currentSelection) == 0 then
         controls.bg.Mini(true)
     elseif controls.bg.Mini then
         controls.bg.Mini(false)
@@ -1688,7 +1688,7 @@ function SetAvailableOrdersMod(availableOrders, availableToggles, newSelection)
     end
 
     --not needed but kept in til the end. as i hide the panel in the SetAvailableOrders function if there is no selection
-    if table.getn(currentSelection) == 0 and controls.bg.Mini then
+    if controls.bg.Mini and table.getn(currentSelection) == 0 then
         controls.bg.Mini(true)
     elseif controls.bg.Mini then
         controls.bg.Mini(false)

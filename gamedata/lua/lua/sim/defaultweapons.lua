@@ -844,7 +844,7 @@ DefaultProjectileWeapon = Class(Weapon) {
                 -- but the rack wasn't reset (weapon didn't fire all the rackbones)
                 -- we force the reload rack process
                 -- this seems to happen when a multi-rackboned unit loses it's target during the fire sequence
-                if LOUDGETN(bp.RackBones) > 1 and self.CurrentRackNumber > 1 then
+                if self.CurrentRackNumber > 1 and LOUDGETN(bp.RackBones) > 1 then
 
                     self.CurrentRackNumber = 1 
 
@@ -1280,7 +1280,7 @@ DefaultProjectileWeapon = Class(Weapon) {
 				-- fire all the muzzles --
                 for i = 1, NumMuzzlesFiring do
 
-                    if not self.HaltFireOrdered and (not self:GetCurrentTarget() and bp.CannotAttackGround) then
+                    if not self.HaltFireOrdered and (bp.CannotAttackGround and not self:GetCurrentTarget()) then
 
                         if WeaponStateDialog then
                             LOG("*AI DEBUG Weapon "..repr(bp.Label).." on "..repr(unit.BlueprintID).." has no target to shoot at")
@@ -1495,7 +1495,7 @@ DefaultProjectileWeapon = Class(Weapon) {
             local unit = self.unit
 			local WaitTicks = WaitTicks
 			
-            while clockTime > 0.0 and not self:BeenDestroyed() and not unit.Dead do
+            while clockTime > 0.0 and not unit.Dead and not self:BeenDestroyed() do
                 
                 clockTime = clockTime - 0.1
                 
@@ -1579,14 +1579,14 @@ DefaultProjectileWeapon = Class(Weapon) {
             end
   
             -- if the weapon has a target and is not a counted projectile
-            if WeaponHasTarget( self ) and not bp.CountedProjectile then 
+            if not bp.CountedProjectile and WeaponHasTarget( self ) then 
 
                 LOUDSTATE(self, self.RackSalvoChargeState)
 
             else
 
                 -- if the weapon doesn't have a target but can fire
-                if not WeaponHasTarget(self) and self.WeaponCanFire then
+                if self.WeaponCanFire and not WeaponHasTarget(self) then
                 
                     LOUDSTATE(self, self.WeaponPackingState)
                     

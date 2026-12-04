@@ -404,7 +404,7 @@ function SetUnitText(current, cap)
 	
     if current == cap then
 	
-        if (not lastUnitWarning or GameTime() - lastUnitWarning > 60) and not unitWarningUsed then
+        if not unitWarningUsed and (not lastUnitWarning or GameTime() - lastUnitWarning > 60) then
 		
             LOG('>>>>>>>>>>> current: ', current, ' cap: ', cap)
             import('/lua/ui/game/announcement.lua').CreateAnnouncement(LOC('<LOC score_0002>Unit Cap Reached'), controls.units)

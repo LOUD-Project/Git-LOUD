@@ -93,7 +93,7 @@ BaseBuilderTemplate {
 				return 100, false
 			end
 			
-			if (aiBrain:GetMapWaterRatio() > .20 and ScenarioInfo.size[1] >= 512) and GetArmyUnitCap(aiBrain.ArmyIndex) > 750 then
+			if (ScenarioInfo.size[1] >= 512 and aiBrain:GetMapWaterRatio() > .20) and GetArmyUnitCap(aiBrain.ArmyIndex) > 750 then
             
 				return 90,false
 			end
