@@ -1296,6 +1296,7 @@ EngineerManager = Class(BuilderManager) {
 	-- I decided that the longer an alert goes on, the greater the period should
 	-- be between responses from the AI - I grow it by 10 seconds per cycle
 	BaseMonitorDistressResponseThread = function( self, aiBrain )
+        local groupftrcount
 	
         local GetPosition   = GetPosition
         local LOUDABS       = LOUDABS

@@ -2266,6 +2266,7 @@ Platoon = Class(PlatoonMethods) {
 	end,
 	
 	ArtilleryAI = function( self, aiBrain )
+        local distressType
     
         local GetPlatoonPosition    = GetPlatoonPosition
         local GetPlatoonUnits       = GetPlatoonUnits

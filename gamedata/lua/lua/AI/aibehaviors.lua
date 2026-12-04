@@ -1404,6 +1404,7 @@ end
 
 function LandScoutingAI( self, aiBrain )
     local markerseek
+    local datalist
 
     local ScoutDialog = false
 
@@ -1852,6 +1853,7 @@ function LandScoutingAI( self, aiBrain )
 end
 
 function NavalScoutingAI( self, aiBrain )
+    local Position
 
     local NavalScoutDialog = false
 
@@ -5352,7 +5354,7 @@ function AirForceAI_Gunship_LOUD( self, aiBrain )
 	local path, reason, prevposition, paththreat
     local newpath, pathsize, destiny
     
-    strikerange = LOUDMAX( 96, ScenarioInfo.IMAPSize )
+    local strikerange = LOUDMAX( 96, ScenarioInfo.IMAPSize )
 	
     while PlatoonExists(aiBrain, self) and (LOUDFLOOR(LOUDTIME()) - MissionStartTime) <= missiontime do
 

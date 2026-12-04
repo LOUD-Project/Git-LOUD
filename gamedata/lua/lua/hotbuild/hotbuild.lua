@@ -421,7 +421,7 @@ function buildActionBuilding(name, modifier)
     -- Start the fading thread  
     cycleThread = ForkThread(function()
 		stayTime = options.hotbuild_cycle_reset_time / 2000.0;
-		fadeTime = options.hotbuild_cycle_reset_time / 2000.0;
+		local fadeTime = options.hotbuild_cycle_reset_time / 2000.0;
 		
         WaitSeconds(stayTime)
         
@@ -571,7 +571,7 @@ function buildActionTemplate(modifier)
     -- Start the fading thread  
     cycleThread = ForkThread(function()
 		stayTime = options.hotbuild_cycle_reset_time / 2000.0;
-		fadeTime = options.hotbuild_cycle_reset_time / 2000.0;
+		local fadeTime = options.hotbuild_cycle_reset_time / 2000.0;
 		
         WaitSeconds(stayTime)
         if (not cycleMap:IsHidden()) then
