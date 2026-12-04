@@ -8636,22 +8636,22 @@ function SelfUpgradeThread ( unit, faction, aiBrain, masslowtrigger, energylowtr
 	
 	-- set defaults for any without triggers
 	if not masslowtrigger then
-		local masslowtrigger = .85
-		local energylowtrigger = 1.10
+		masslowtrigger = .85
+		energylowtrigger = 1.10
 	end
     
     if not masshightrigger then
-        local masshightrigger = 2
-        local energyhightrigger = 2
+        masshightrigger = 2
+        energyhightrigger = 2
     end
 	
 	if not checkperiod then
-		local checkperiod = 20
-		local initialdelay = 240
+		checkperiod = 20
+		initialdelay = 240
 	end
 	
 	if not bypassecon then
-		local bypassecon = false
+		bypassecon = false
 	end
     
     local buildrate = unit:GetBuildRate()               --- build rate of constructing unit
