@@ -142,9 +142,10 @@ function AISortMarkersFromLastPosWithThreatCheck(aiBrain, markerlist, maxNumber,
 
         LOUDREMOVE(markerlist, 1)   -- remove the first entry from MarkerList
 
-        local startPosX = point[1]
-        local startPosZ = point[3]
-        
+        -- the next sort measures from this point (no 'local' here - SortVDist2Sq reads the outer startPosX/startPosZ)
+        startPosX = point[1]
+        startPosZ = point[3]
+
 		-- sort the list from the new position
         LOUDSORT(markerlist, SortVDist2Sq)
 
