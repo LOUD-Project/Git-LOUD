@@ -6525,6 +6525,7 @@ end
 -- to seize control of - on his way to GOAL
 function CreateAttackPlan( self, enemyPosition )
     local testdistance
+    local reason
 
     local GetSurfaceHeight = GetSurfaceHeight
     local GetTerrainHeight = GetTerrainHeight
