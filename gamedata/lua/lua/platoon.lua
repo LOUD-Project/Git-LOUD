@@ -1206,7 +1206,7 @@ Platoon = Class(PlatoonMethods) {
                 if counter == 0 then
                     
                     -- if no markers were tabled, try and use the closest one if it's within 15% of the testdistance
-                    if closestmark and closest <= (testdistance*1.15) then
+                    if closestmark and closest <= (testdistance*1.25) then
                         --WARN("*AI DEBUG "..aiBrain.Nickname.." "..repr(platoon.BuilderName or platoon).." -- no "..repr(platoonLayer).." markers found within "..testdistance.." range of "..repr(location).." using marker at "..closest )                    
 
                         counter = counter + 1
