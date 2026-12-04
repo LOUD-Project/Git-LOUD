@@ -681,7 +681,7 @@ function GetTransports( platoon, aiBrain)
 				if (not IsUnitState( transport, 'Busy')) and (not IsUnitState( transport, 'TransportLoading')) then
 
 					-- deny use of T1 transport to platoons needing more than 1 large transport
-					if (not IsEngineer) and LOUDENTITY( categories.TECH1, transport ) and neededTable.Large > 1 then
+					if (not IsEngineer) and neededTable.Large > 1 and LOUDENTITY( categories.TECH1, transport ) then
 					
 						continue
 						
@@ -946,7 +946,7 @@ function GetTransports( platoon, aiBrain)
         
             for k,v in EntityCategoryFilterDown( categories.SCOUT, aiBrain.ArmyPool:GetPlatoonUnits() ) do
             
-                if v:GetFractionComplete() == 1 and v.PlatoonHandle == aiBrain.ArmyPool and VDist3( GetPosition(v), location ) < 100 then
+                if v.PlatoonHandle == aiBrain.ArmyPool and v:GetFractionComplete() == 1 and VDist3( GetPosition(v), location ) < 100 then
             
                     IssueGuard( {v}, location )
 

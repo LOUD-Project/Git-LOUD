@@ -589,7 +589,7 @@ EngineerManager = Class(BuilderManager) {
         local faction = aiBrain.FactionIndex
 		local StructurePool = aiBrain.StructurePool
 
-		if LOUDENTITY( FACTORY, finishedUnit ) and finishedUnit.ArmyIndex == aiBrain.ArmyIndex then
+		if finishedUnit.ArmyIndex == aiBrain.ArmyIndex and LOUDENTITY( FACTORY, finishedUnit ) then
 
 			-- this was a tricky problem for engineers starting new bases since it was getting
 			-- the LocationType from the platoon (which came from the original base not the new base)
@@ -635,7 +635,7 @@ EngineerManager = Class(BuilderManager) {
 		end
 		
 		-- Aeon CZAR (to make aircraft)
-		if LOUDENTITY( categories.uaa0310, finishedUnit ) and not finishedUnit.CarrierThread then
+		if not finishedUnit.CarrierThread and LOUDENTITY( categories.uaa0310, finishedUnit ) then
 			--finishedUnit.CarrierThread = finishedUnit:ForkThread( CzarCarrierThread, aiBrain )
 		end
 		

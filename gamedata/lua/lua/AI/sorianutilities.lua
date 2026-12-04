@@ -693,7 +693,7 @@ function AIHasAlly(army)
     
 	for k, v in Brains do
     
-		if IsAlly(army.ArmyIndex, v.ArmyIndex) and army.ArmyIndex != v.ArmyIndex and not v:IsDefeated() then
+		if army.ArmyIndex != v.ArmyIndex and IsAlly(army.ArmyIndex, v.ArmyIndex) and not v:IsDefeated() then
 			--LOG("*AI DEBUG "..repr(army.Nickname).." has an ally - "..repr(v.Nickname))
 			return true
 		end

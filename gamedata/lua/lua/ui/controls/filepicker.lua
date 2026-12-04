@@ -421,7 +421,7 @@ FilePicker = Class(Group) {
             if self._filelistObjects then
                 local isNotExisting = true
                 for i, v in self._filelistObjects do
-                    if newText == v.name:GetText() and self._selectedIndex == i then
+                    if self._selectedIndex == i and newText == v.name:GetText() then
                         if not v:IsDisabled() then 
                             v:SetSolidColor('ffbbbbbb')
                             v.name:SetColor('ff000000')

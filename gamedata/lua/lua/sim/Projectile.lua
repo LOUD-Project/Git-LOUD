@@ -355,7 +355,7 @@ Projectile = Class( ProjectileMethods ) {
         	self.AdvancedTrackinglock = true
         end
         
-        while not BeenDestroyed(self) and self.AdvancedTrackinglock do 
+        while self.AdvancedTrackinglock and not BeenDestroyed(self) do 
             
 			self.range = self.range - rangedecrement
 

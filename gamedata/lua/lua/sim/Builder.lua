@@ -163,7 +163,7 @@ Builder = Class {
                     returnData = {}
                 end
 			
-                if type(v) == 'string' and v == 'LocationType' then
+                if v == 'LocationType' and type(v) == 'string' then
                     returnData[k] = locationType
                 else
                     returnData[k] = v

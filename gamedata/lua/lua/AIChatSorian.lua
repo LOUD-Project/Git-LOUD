@@ -43,7 +43,7 @@ function FindAllies(army)
 	
 	for k,v in t.armiesTable do
 		
-        if v.human and IsAlly(tonumber(k), tonumber(army)) and k != army then
+        if v.human and k != army and IsAlly(tonumber(k), tonumber(army)) then
 			table.insert(result, k)
         end
 	end
@@ -59,7 +59,7 @@ function FindEnemies(army)
 	
 	for k,v in t.armiesTable do
 	
-        if IsEnemy(k, army) and v.human then
+        if v.human and IsEnemy(k, army) then
 			table.insert(result, k)
         end
 	end
@@ -130,7 +130,7 @@ function ProcessAIChat(to, from, text)
 	if (to == 'allies' or type(to) == 'number') then
 	
 		for i, v in armies.armiesTable do
-			if not v.human and (not v.civilian) and IsAlly(i, from) and (to == 'allies' or to == i) then
+			if not v.human and (not v.civilian) and (to == 'allies' or to == i) and IsAlly(i, from) then
 			
 				local testtext = string.gsub(text, '%s(.*)', '')
 				local aftertext = string.gsub(text, '^%a+%s', '')
@@ -141,7 +141,7 @@ function ProcessAIChat(to, from, text)
 				if (to == i) and string.find(text, "engi") then
 					SimCallback({Func = 'AIChat', Args = {Army = i, ToArmy = from, GiveEngineer = true}})
 
-				elseif string.lower(testtext) == 'target' and aftertext != '' then
+				elseif aftertext != '' and string.lower(testtext) == 'target' then
 				
 					if string.lower(aftertext) == 'at will' then
 						SimCallback({Func = 'AIChat', Args = {Army = i, NewTarget = 'at will'}})
@@ -153,23 +153,23 @@ function ProcessAIChat(to, from, text)
 						end
 					end
 					
-				elseif string.lower(testtext) == 'focus' and aftertext != '' then
+				elseif aftertext != '' and string.lower(testtext) == 'focus' then
 					local focus = trim(string.lower(aftertext))
 					SimCallback({Func = 'AIChat', Args = {Army = i, NewFocus = focus}})
 					
-				elseif string.lower(testtext) == 'current' and aftertext == 'bases' then
+				elseif aftertext == 'bases' and string.lower(testtext) == 'current' then
 					SimCallback({Func = 'AIChat', Args = {Army = i, CurrentBases = true}})
 					
-				elseif string.lower(testtext) == 'current' and aftertext == 'focus' then
+				elseif aftertext == 'focus' and string.lower(testtext) == 'current' then
 					SimCallback({Func = 'AIChat', Args = {Army = i, CurrentFocus = true}})
 					
-				elseif string.lower(testtext) == 'current' and aftertext == 'plan' then
+				elseif aftertext == 'plan' and string.lower(testtext) == 'current' then
 					SimCallback({Func = 'AIChat', Args = {Army = i, CurrentPlan = true}})
 					
-				elseif string.lower(testtext) == 'current' and aftertext == 'status' then
+				elseif aftertext == 'status' and string.lower(testtext) == 'current' then
 					SimCallback({Func = 'AIChat', Args = {Army = i, CurrentStatus = true}})				
 					
-				elseif string.lower(testtext) == 'command' and to == i then
+				elseif to == i and string.lower(testtext) == 'command' then
 					SimCallback({Func = 'AIChat', Args = {Army = i, ToArmy = from, Command = true, Text = aftertext}})
 					
 				elseif to == i then

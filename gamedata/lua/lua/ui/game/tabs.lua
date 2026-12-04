@@ -836,7 +836,7 @@ function ToggleScore()
 end
 
 function ToggleTabDisplay(state)
-    if import('/lua/ui/game/gamemain.lua').gameUIHidden and state != nil then
+    if state != nil and import('/lua/ui/game/gamemain.lua').gameUIHidden then
         return
     end
     if UIUtil.GetAnimationPrefs() then

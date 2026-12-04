@@ -115,7 +115,7 @@ local statFuncs = {
 
 	        return str, UIUtil.UIFile('/game/unit_view_icons/mass.dds'), '00000000'
 
-	    elseif info.armyIndex + 1 ~= GetFocusArmy() and info.kills == 0 and info.shieldRatio <= 0 then
+	    elseif info.kills == 0 and info.armyIndex + 1 ~= GetFocusArmy() and info.shieldRatio <= 0 then
 
 	        local armyData = GetArmiesTable().armiesTable[info.armyIndex + 1]
 	        local icon = Factions.Factions[armyData.faction + 1].Icon

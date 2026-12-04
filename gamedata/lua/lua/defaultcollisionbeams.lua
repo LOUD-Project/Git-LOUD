@@ -38,7 +38,7 @@ ZapperCollisionBeam = Class(CollisionBeam) {
 
     OnCollisionCheck = function( self, other )
     
-        if LOUDENTITY( categories.TACTICAL, other ) and not (self.Army == other.Army) then
+        if not (self.Army == other.Army) and LOUDENTITY( categories.TACTICAL, other ) then
         
             SetCollisionShape( other, 'none' )
             other:SetVelocity( 0 )

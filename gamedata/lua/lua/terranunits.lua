@@ -66,7 +66,7 @@ TAirFactoryUnit = Class(FactoryUnit) {
 
         FactoryUnit.OnUnpaused(self)
 
-        if self:GetNumBuildOrders(categories.ALLUNITS) > 0 and not self.Upgrading then
+        if not self.Upgrading and self:GetNumBuildOrders(categories.ALLUNITS) > 0 then
             self:StartArmsMoving()
         end
     end,

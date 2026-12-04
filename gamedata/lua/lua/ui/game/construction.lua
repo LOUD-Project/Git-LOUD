@@ -3128,7 +3128,7 @@ function OnSelection(buildableCategories, selection, isOldSelection)
 
         -- turn on enhancement tab if it has enhancement and all same unit
 		-- this permits multiple units to enhance at once
-		if selection[1]:GetBlueprint().Enhancements and allSameUnit then
+		if allSameUnit and selection[1]:GetBlueprint().Enhancements then
 
             controls.enhancementTab:Enable()
 
@@ -3355,7 +3355,7 @@ function ShowBuildModeKeys(show)
 
     showBuildIcons = show
 
-    if not controls.constructionTab:IsChecked() and show then
+    if show and not controls.constructionTab:IsChecked() then
 
         controls.constructionTab:SetCheck(true)
 

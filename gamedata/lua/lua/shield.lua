@@ -790,7 +790,7 @@ AntiArtilleryShield = Class(Shield){
             return true
         end
 		
-        if other:GetBlueprint().Physics.CollideFriendlyShield and other.DamageData.ArtilleryShieldBlocks then
+        if other.DamageData.ArtilleryShieldBlocks and other:GetBlueprint().Physics.CollideFriendlyShield then
             return true
         end
 		

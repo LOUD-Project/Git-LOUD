@@ -698,7 +698,7 @@ function GetFreeUnitsAroundPoint( aiBrain, category, location, radius, useRefuel
 	
 		for k,v in units do
 		
-			if not v.Dead and (not IsBeingBuilt(v)) and v.ArmyIndex == ArmyIndex then
+			if not v.Dead and v.ArmyIndex == ArmyIndex and (not IsBeingBuilt(v)) then
 			
 				-- select only units in the Army pool or not attached
 				if (not v.Attached) and (not v.PlatoonHandle or (v.PlatoonHandle == ArmyPool)) or (useRefuelPool and v.PlatoonHandle == RefuelPool) then
@@ -2330,7 +2330,7 @@ function AirUnitRefitThread( unit, aiBrain )
                 end
 
                 -- wait for the movement orders to execute --
-                while PlatoonExists(aiBrain, returnpool) and returnpool.MoveThread and ( (GetFuelRatio(unit) < fuellimit and GetFuelRatio(unit) != -1) or GetHealthPercent(unit) < healthlimit ) do
+                while returnpool.MoveThread and PlatoonExists(aiBrain, returnpool) and ( (GetFuelRatio(unit) < fuellimit and GetFuelRatio(unit) != -1) or GetHealthPercent(unit) < healthlimit ) do
                     WaitTicks(2)
                 end
 
@@ -2339,7 +2339,7 @@ function AirUnitRefitThread( unit, aiBrain )
                 end
                 
                 --- assign unit to RefuelPool (if it exists)
-                if PlatoonExists(aiBrain, returnpool ) and aiBrain.RefuelPool then
+                if aiBrain.RefuelPool and PlatoonExists(aiBrain, returnpool ) then
 
                     if RefitDialog then
                         LOG("*AI DEBUG "..aiBrain.Nickname.." "..returnpool.BuilderName.." arrives at airpad - Assigned to RefuelPool on tick "..GetGameTick() )
@@ -3531,7 +3531,7 @@ function DeadBaseMonitor( aiBrain )
                 end
 
 				-- if base has no engineers, no factories for 120 seconds AND no other structures
-				if EntityCategoryCount( ALLUNITS, EM.EngineerList ) <= 0 and BM[k].nofactorycount >= 6 and structurecount < 1 then
+				if BM[k].nofactorycount >= 6 and structurecount < 1 and EntityCategoryCount( ALLUNITS, EM.EngineerList ) <= 0 then
 				
                     if DeadBaseMonitorDialog then
                         LOG("*AI DEBUG "..aiBrain.Nickname.." DBM "..v.BaseName.." - removing base on tick "..GetGameTick() )
@@ -5871,7 +5871,7 @@ function ParseIntelThread( aiBrain )
                     
                         aircount = aircount + 1
                     
-                        if u:GetFractionComplete() == 1 and not u.Dead then
+                        if not u.Dead and u:GetFractionComplete() == 1 then
 
                             if IsIdleState(u) or IsPaused(u) then 
                                 airidle = airidle + 1
@@ -5899,7 +5899,7 @@ function ParseIntelThread( aiBrain )
                     
                         landcount = landcount + 1
                         
-                        if u:GetFractionComplete() == 1 and not u.Dead then
+                        if not u.Dead and u:GetFractionComplete() == 1 then
 
                             if IsIdleState(u) or IsPaused(u) then 
                                 landidle = landidle + 1
@@ -5927,7 +5927,7 @@ function ParseIntelThread( aiBrain )
                     
                         navcount = navcount + 1
                         
-                        if u:GetFractionComplete() == 1 and not u.Dead then
+                        if not u.Dead and u:GetFractionComplete() == 1 then
 
                             if IsIdleState(u) or IsPaused(u) then 
                                 navidle = navidle + 1
@@ -5964,7 +5964,7 @@ function ParseIntelThread( aiBrain )
 
                 myaircount = myaircount + 1
 
-                if u:GetFractionComplete() == 1 and not u.Dead then
+                if not u.Dead and u:GetFractionComplete() == 1 then
 
                     if IsIdleState(u) or u.Upgrading then 
                         myairidle = myairidle + 1
@@ -6006,7 +6006,7 @@ function ParseIntelThread( aiBrain )
 
                 mylandcount = mylandcount + 1
 
-                if u:GetFractionComplete() == 1 and not u.Dead then
+                if not u.Dead and u:GetFractionComplete() == 1 then
 
                     if IsIdleState(u) or u.Upgrading then 
                         mylandidle = mylandidle + 1
@@ -6039,7 +6039,7 @@ function ParseIntelThread( aiBrain )
 
                 mynavalcount = mynavalcount + 1
 
-                if u:GetFractionComplete() == 1 and not u.Dead then
+                if not u.Dead and u:GetFractionComplete() == 1 then
 
                     if IsIdleState(u) or u.Upgrading then 
                         mynavalidle = mynavalidle + 1
@@ -6177,7 +6177,7 @@ function BuildScoutLocations( self )
                         LOUDINSERT(self.IL.MustScout, { Created = GetGameTimeSeconds() + 360, Position = startPos, TaggedBy = false } )
 
                         -- mark if enemy base is within 12km (danger close)
-                        if VDist3(myStart, startPos) < 600  and not self.EnemyBaseNear then
+                        if not self.EnemyBaseNear and VDist3(myStart, startPos) < 600 then
 
                             LOG("     "..self.Nickname.." distance to enemy is "..VDist3(myStart, startPos))
                             

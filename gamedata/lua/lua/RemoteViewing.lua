@@ -153,7 +153,7 @@ function RemoteViewing(SuperClass)
 						self.RemoteViewingData.VisibleLocation = false
 
 						-- play audio warning for humans
-						if GetFocusArmy() == self.Army and aiBrain.BrainType != 'AI' then
+						if aiBrain.BrainType != 'AI' and GetFocusArmy() == self.Army then
 
 							local Voice = Sound {Bank = 'XGG', Cue = 'XGG_Computer_CV01_04765',}
 							local Brain = self:GetAIBrain()
@@ -224,7 +224,7 @@ function RemoteViewing(SuperClass)
                 else
 
                     -- Move and reactivate old visible area
-                    if not self.RemoteViewingData.Satellite:BeenDestroyed() and self.RemoteViewingData.VisibleLocation then
+                    if self.RemoteViewingData.VisibleLocation and not self.RemoteViewingData.Satellite:BeenDestroyed() then
                     
                         if RemoteViewingDebug then
                             LOG( dialog.." Moving Existing RemoteViewing Entity and Enabling Vision")
@@ -313,7 +313,7 @@ function RemoteViewing(SuperClass)
 			end
 			
             -- disable vision
-            if not self:IsDead() and self.RemoteViewingData.Satellite then
+            if self.RemoteViewingData.Satellite and not self:IsDead() then
 
                 self.RemoteViewingData.Satellite:DisableIntel('Vision')
 

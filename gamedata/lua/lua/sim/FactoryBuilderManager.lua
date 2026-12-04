@@ -479,7 +479,7 @@ FactoryBuilderManager = Class(BuilderManager) {
 			while (not factory.Dead) and (not IsIdleState(factory)) do
 			
                 -- must be enhancing ?
-				if not IsUnitState(factory,'Upgrading') and not Upgrading then
+				if not Upgrading and not IsUnitState(factory,'Upgrading') then
 					WaitTicks(10)
 				else
 					break
@@ -623,7 +623,7 @@ FactoryBuilderManager = Class(BuilderManager) {
         -- this event was somehow misfiring - sometimes causing the factory to go thru being
         -- added twice - and putting a 2nd OnUnitBuilt callback onto the factory - which would
         -- cause the factory to go looking for 2 jobs whenever something was built
-        if LOUDENTITY( FACTORY, finishedUnit ) and not finishedUnit.BuildLevel then
+        if not finishedUnit.BuildLevel and LOUDENTITY( FACTORY, finishedUnit ) then
 
 			if GetFractionComplete(finishedUnit) == 1 then
 

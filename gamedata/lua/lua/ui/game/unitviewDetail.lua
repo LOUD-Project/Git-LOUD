@@ -529,7 +529,7 @@ function WrapAndPlaceText(air, physics, intel, weapons, abilities, capCost, text
 
 						-- Check duplicate weapons. We compare lots of values here, 
 						-- any slight difference should be considered a different weapon. 
-						if weapon.Damage == lastWeaponDmg and LOUDFLOOR(PhxLib.PhxWeapDPS(weapon).DPS + 0.5) == lastWeaponDPS and weapon.ProjectilesPerOnFire == lastWeaponPPOF and weapon.DoTPulses == lastWeaponDoT and weapon.DamageRadius == lastWeaponDmgRad and weapon.MinRadius == lastWeaponMinRad and weapon.MaxRadius == lastWeaponMaxRad and weapon.DamageFriendly == lastWeaponFF and PhxLib.PhxWeapDPS(weapon).RateOfFire == lastWeaponROF and weapon.CollideFriendly == lastWeaponCF and weapon.TargetRestrictOnlyAllow == lastWeaponTarget then
+						if weapon.Damage == lastWeaponDmg and weapon.ProjectilesPerOnFire == lastWeaponPPOF and weapon.DoTPulses == lastWeaponDoT and weapon.DamageRadius == lastWeaponDmgRad and weapon.MinRadius == lastWeaponMinRad and weapon.MaxRadius == lastWeaponMaxRad and weapon.DamageFriendly == lastWeaponFF and weapon.CollideFriendly == lastWeaponCF and weapon.TargetRestrictOnlyAllow == lastWeaponTarget and LOUDFLOOR(PhxLib.PhxWeapDPS(weapon).DPS + 0.5) == lastWeaponDPS and PhxLib.PhxWeapDPS(weapon).RateOfFire == lastWeaponROF then
 							dupWeaponCount = dupWeaponCount + 1
 							-- Remove the old line, to insert the new one with the updated weapon count.
 							table.remove(textLines, table.getn(textLines))

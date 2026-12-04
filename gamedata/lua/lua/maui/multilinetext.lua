@@ -90,7 +90,7 @@ MultiLineText = Class(Group) {
         self._centered = isCentered
         for line = 1, self._numLines() do
             if line == 1 then
-                if self._numLines() == 1 and self._centered then
+                if self._centered and self._numLines() == 1 then
                     LayoutHelpers.AtCenterIn(self._text[1], self)
                 else
                     LayoutHelpers.AtLeftTopIn(self._text[1], self)

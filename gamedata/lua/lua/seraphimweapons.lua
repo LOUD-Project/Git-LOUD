@@ -375,7 +375,7 @@ SDFGapingMaw = Class(DefaultBeamWeapon) { BeamType = TractorClawCollisionBeam,
 
     TractorWatchThread = function(self, target, yeetcount)
     
-        while (not target:IsDead() or not self.unit.Dead) and yeetcount > 0 do
+        while yeetcount > 0 and (not target:IsDead() or not self.unit.Dead) do
             coroutine.yield(1)
             yeetcount = yeetcount - 1
         end

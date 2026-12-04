@@ -512,7 +512,7 @@ local function CheckLEMVersion()
 		
 			if not gameInfo.ClosedSlots[i] then
 			
-				if gameInfo.PlayerOptions[i] and gameInfo.PlayerOptions[i].LEM and tonumber(string.sub(gameInfo.PlayerOptions[i].LEM[1], -3)) > myLEMVersion and not outdatedWarning then
+				if gameInfo.PlayerOptions[i] and gameInfo.PlayerOptions[i].LEM and not outdatedWarning and tonumber(string.sub(gameInfo.PlayerOptions[i].LEM[1], -3)) > myLEMVersion then
 				
 					outdatedWarning = true
 
@@ -966,11 +966,11 @@ function SetSlotInfo(slot, playerInfo)
 			local myLEMData = EnhancedLobby.GetLEMData()	-- this will request LEM data from the host
 			local LEMSize = table.getn(myLEMData)
 			
-			if table.getn(playerInfo.LEM) ~= LEMSize and numAIs == 0 then
+			if numAIs == 0 and table.getn(playerInfo.LEM) ~= LEMSize then
 				GUI.slots[slot].LEMindicator:SetTexture(UIUtil.UIFile('/lobby/indicator_icons/lem_indicator_yellow.dds'))
 				Tooltip.AddControlTooltip(GUI.slots[slot].LEMindicator, 'lob_LEMindicator_yellow_missing')
 				
-			elseif table.getn(playerInfo.LEM) ~= LEMSize and numAIs > 0 then
+			elseif numAIs > 0 and table.getn(playerInfo.LEM) ~= LEMSize then
 				GUI.slots[slot].LEMindicator:SetTexture(UIUtil.UIFile('/lobby/indicator_icons/lem_indicator_red.dds'))
 				Tooltip.AddControlTooltip(GUI.slots[slot].LEMindicator, 'lob_LEMindicator_red_missing')
 				
@@ -1052,7 +1052,7 @@ function SetSlotInfo(slot, playerInfo)
 		
         GUI.slots[slot].name.slotKeys = slotKeys
 		
-        if lobbyComm:IsHost() and (slotState == 'open' or slotState == 'ai') then
+        if (slotState == 'open' or slotState == 'ai') and lobbyComm:IsHost() then
             Tooltip.AddComboTooltip(GUI.slots[slot].name, GetAITooltipList())
         else
             Tooltip.RemoveComboTooltip(GUI.slots[slot].name)
@@ -1172,7 +1172,7 @@ function ClearSlotInfo(slot)
     else
         GUI.slots[slot].name:SetTitleTextColor(UIUtil.fontColor)
     end
-    if lobbyComm:IsHost() and (stateKey == 'open' or stateKey == 'ai') then
+    if (stateKey == 'open' or stateKey == 'ai') and lobbyComm:IsHost() then
         Tooltip.AddComboTooltip(GUI.slots[slot].name, GetAITooltipList())
     else
         Tooltip.RemoveComboTooltip(GUI.slots[slot].name)
@@ -1605,7 +1605,7 @@ function UpdateAvailableSlots( numAvailStartSpots )
             else
                 if not GUI.slots[i].closed then
 				
-                    if lobbyComm:IsHost() and gameInfo.PlayerOptions[i] then
+                    if gameInfo.PlayerOptions[i] and lobbyComm:IsHost() then
 					
                         local info = gameInfo.PlayerOptions[i]
 						
@@ -1764,7 +1764,7 @@ local function TryLaunch(skipNoObserversCheck, skipSandboxCheck, skipTimeLimitCh
         AddChatText("Unit Cap is too low. Please set it between 400 and 6500.")
         return
         
-    elseif CalcTotalUnitCap() > 8000 and not skipUnitCapCheck then
+    elseif not skipUnitCapCheck and CalcTotalUnitCap() > 8000 then
 		UIUtil.QuickDialog(GUI, "Your TOTAL unit cap ("..math.floor(TotalUnitCap)..") is Excessively high and may lead to crashing.  We recommend not exceeding 8000. Do you still wish to launch?",
 						   "<LOC _Yes>", function() TryLaunch(false, false, false, true) end,
 						   "<LOC _No>", nil,
@@ -4098,7 +4098,7 @@ function CreateUI(maxPlayers, useSteam)
 		LayoutHelpers.AtRightBottomIn(GUI.observerList, GUI.observerPanel, 40, 12)
         
         GUI.observerList.OnClick = function(self, row, event)
-            if lobbyComm:IsHost() and event.Modifiers.Right then
+            if event.Modifiers.Right and lobbyComm:IsHost() then
                 UIUtil.QuickDialog(GUI, "<LOC lobui_0166>Are you sure?",
                     "<LOC lobui_0167>Kick Player", function() 
                             lobbyComm:EjectPeer(gameInfo.Observers[row+1].OwnerID, "KickedByHost") 
@@ -4556,7 +4556,7 @@ function ShowMapPositions(mapCtrl, scenario, numPlayers)
         
             if modifiers.Left then
             
-                if FindSlotForID(localPlayerID) ~= self.Slot and gameInfo.PlayerOptions[self.Slot] == nil then
+                if gameInfo.PlayerOptions[self.Slot] == nil and FindSlotForID(localPlayerID) ~= self.Slot then
                 
                     if IsPlayer(localPlayerID) then
                     
@@ -5242,7 +5242,7 @@ end
 
 function SetPlayerOption(slot, key, val, override)
 
-    if not IsLocallyOwned(slot) and not override then
+    if not override and not IsLocallyOwned(slot) then
 
         local lpid = tostring(localPlayerID)
         local ownerID = tostring(gameInfo.PlayerOptions[slot].OwnerID)
@@ -5576,7 +5576,7 @@ function NewShowMapPositions(mapCtrl, scenario, numPlayers)
 		
 			if modifiers.Left then
 			
-				if FindSlotForID(localPlayerID) ~= self.Slot and gameInfo.PlayerOptions[self.Slot] == nil then
+				if gameInfo.PlayerOptions[self.Slot] == nil and FindSlotForID(localPlayerID) ~= self.Slot then
 				
 					if IsPlayer(localPlayerID) then
 					
