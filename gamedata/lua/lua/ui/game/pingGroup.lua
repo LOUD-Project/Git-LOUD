@@ -36,6 +36,7 @@ function WaitThread()
 end
 
 function AddPingGroups(groupData)
+    local EndBehavior
     if not ObjectivesGroup then
         table.insert(queuedGroups, groupData)
             if not waitThreadHandle then

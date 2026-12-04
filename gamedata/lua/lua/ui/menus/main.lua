@@ -918,7 +918,7 @@ function CreateUI()
 
     function ButtonBack()
         MenuDestroy(function()
-            ESC_handle = nil
+            local ESC_handle = nil
             MenuBuild('home', true)
         end, true)
     end

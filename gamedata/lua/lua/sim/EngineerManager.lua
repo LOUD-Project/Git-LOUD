@@ -840,6 +840,7 @@ EngineerManager = Class(BuilderManager) {
 		-- This is then passed off to the BaseMonitorAlertTimeoutLOUD which will follow that threat,
 		-- keeping it updated and active, or expiring it when it is no longer valid
 		local function BaseMonitorThreatCheck()
+            local experimentalsair, experimentalssea
  
             local GetUnitsAroundPoint   = GetUnitsAroundPoint
             local VDist2Sq              = VDist2Sq
@@ -1396,6 +1397,7 @@ EngineerManager = Class(BuilderManager) {
 		-- and rivers and other serious terrain blockages -- these are generally identified by
         -- a rapid elevation change over a very short distance
 		local function CheckBlockingTerrain( pos, targetPos )
+            local nextposHeight
 
             local GetTerrainHeight = GetTerrainHeight	
 

@@ -1132,7 +1132,7 @@ function CreateUI(over, exitBehavior, useSteam)
             })
         end
 		
-        function sortFunc(a, b)
+        local function sortFunc(a, b)
 		
             if gameList._sortby.ascending then
                 return a[gameList._sortby.field] > b[gameList._sortby.field]

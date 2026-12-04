@@ -341,6 +341,7 @@ end
 
 
 function GetBaseWithGreatestThreatAtDistance( aiBrain, threattype, threatcutoff, distance )
+    local threatTable
 
     local bestname = false
     local threatamount = 0
@@ -2956,6 +2957,7 @@ end
 	--  otherwise, the points will be returned in a sequence of those closest to map centre first 
 	--  one is useful for patrol paths, the other for building positions at a base
 function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positionselection, layer, patroltype )
+	local OrientvalueFRONT
 
 	local GetDirectionInDegrees = import('/lua/utilities.lua').GetDirectionInDegrees
 	local LOUDCEIL              = math.ceil
@@ -6522,6 +6524,7 @@ end
 -- The purpose of this is to create a series of points (Stagepoints) that the AI will attempt
 -- to seize control of - on his way to GOAL
 function CreateAttackPlan( self, enemyPosition )
+    local testdistance
 
     local GetSurfaceHeight = GetSurfaceHeight
     local GetTerrainHeight = GetTerrainHeight
@@ -7414,6 +7417,7 @@ end
 	-- It's always a larger value than the IMAPRadius that was used to find targets originally and allows this
 	-- routine to return TRUE on moving HiPri targets
 function RecheckHiPriTarget( aiBrain, targetlocation, targetclass, nulrange, EntityControl )
+    local Target
     
     local testtypes = {}
     

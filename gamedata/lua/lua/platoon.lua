@@ -1127,6 +1127,7 @@ Platoon = Class(PlatoonMethods) {
 		
 		-- this function will return a 3D position and a named marker
 		local GetClosestSafePathNodeInRadiusByLayerLOUD = function( location, seeksafest, goalseek, threatmodifier, blockingcheck )
+            local closestmark
 
             -- the marker list is the master list of all movement markers of the Platoons current layer (Land, Amphib, Air, Water)
 			if markerlist[1] and location then
@@ -1499,6 +1500,7 @@ Platoon = Class(PlatoonMethods) {
 	
 	-- Finds a base to return to & disband
 	ReturnToBaseAI = function( self, aiBrain )
+        local returnpool
 
         local EngineerDialog    = ScenarioInfo.EngineerDialog    
         local NameEngineers     = ScenarioInfo.NameEngineers
@@ -6183,6 +6185,7 @@ Platoon = Class(PlatoonMethods) {
 	-- Once a platoon responds it cannot raise an ALERT of it's 
 	-- own for 10 seconds
     DistressResponseAI = function( self, aiBrain )
+        local distressPlatoon, inWater, movelocation
         
         local DistressResponseDialog = ScenarioInfo.DistressResponseDialog or false
         local dialog = "*AI DEBUG "..aiBrain.Nickname.." PCAI DR "..self.BuilderName.." "..repr(self.BuilderInstance).." "
@@ -8967,6 +8970,7 @@ Platoon = Class(PlatoonMethods) {
 	-- Build a path to the target and if necessary, request transports
 	-- If the threat of the platoon drops too low, it will try to Return To Base
     LandForceAILOUD = function( self, aiBrain )
+        local targetdistancefactor
     
         local LandForceAIDialog = ScenarioInfo.LandForceDialog or false
         local dialog = "*AI DEBUG "..aiBrain.Nickname.." LandForceAI "..repr(self.BuilderName).." "..repr(self.BuilderInstance)
@@ -9491,6 +9495,7 @@ Platoon = Class(PlatoonMethods) {
     -- a safe path (if available) to get there.  If the threat of the platoon
     -- drops too low, it will try and Return To Base and disband
     AmphibForceAILOUD = function( self, aiBrain )
+        local mystrength
 
         local AmphibForceAIDialog = ScenarioInfo.AmphibForceDialog or false
         

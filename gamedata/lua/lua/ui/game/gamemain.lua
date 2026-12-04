@@ -213,6 +213,7 @@ function OnFirstUpdate()
 end
 
 function CreateUI(isReplay)
+    local windowGroup
 
     ConExecute("Cam_Free off")
     
@@ -1146,6 +1147,7 @@ function QuickSave(filename)
         local status = UIUtil.ShowInfoDialog(GetFrame(0), statusStr)
 
         InternalSaveGame(path, filename, function(worked, errmsg)
+            local infoStr
             status:Destroy()
 
             if not worked then

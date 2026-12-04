@@ -839,6 +839,7 @@ end
 
 -- finds Naval Areas
 function AIFindNavalAreaForExpansion( aiBrain, locationType, radius, tMin, tMax, tRings, tType, eng)
+    local threat_distance, threatdistance
 
     local Position = aiBrain.BuilderManagers[locationType].Position or false
 	

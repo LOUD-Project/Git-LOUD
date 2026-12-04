@@ -167,6 +167,7 @@ end
 
 
 function SetupBotSession(mapName)
+    local aitypes
     if not mapName then
         error("SetupBotSession - mapName required")
     end

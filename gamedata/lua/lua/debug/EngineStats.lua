@@ -46,7 +46,7 @@ function Toggle(section)
 
     # Hide/Show children on doubleclick
     function statList.OnDoubleClick(self,row)
-        local item i = self:GetItem(row)
+        local i = self:GetItem(row)
         i = string.gsub(i,"^%s*%[[+-]%]","")
         local from,to = string.find(i,'%a+:')
         if from then

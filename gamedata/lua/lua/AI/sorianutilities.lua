@@ -86,7 +86,7 @@ function AIRandomizeTaunt(aiBrain)
 	local factionIndex = aiBrain.FactionIndex
 	
 	--LOG("*AI DEBUG Taunt list has "..LOUDGETN(AITaunts[factionIndex]) )
-	tauntid = Random(1,LOUDGETN(AITaunts[factionIndex]))
+	local tauntid = Random(1,LOUDGETN(AITaunts[factionIndex]))
 	
 	local currentenemy = aiBrain:GetCurrentEnemy()
 	
@@ -570,6 +570,7 @@ end
 --       damaged shield or false
 -------------------------------------------------------
 function FindDamagedShield(aiBrain, locationType, buildCat)
+	local shieldPercent
 
 	local BM = aiBrain.BuilderManagers[locationType]
 	

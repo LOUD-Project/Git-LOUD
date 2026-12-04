@@ -350,6 +350,7 @@ end
 -- This is a variation on the one in AltAIUtils -- it uses a given point rather than a baseposition
 -- now recognizes the standard Expansion Area as a Defensive Point
 function AIFindDefensivePointNeedsStructureFromPoint( aiBrain, point, radius, category, markerRadius, unitMax, tMin, tMax, tRings, tType)
+    local numUnits
 
     local positions = AIGetMarkersAroundLocation( aiBrain, 'Defensive Point', point, radius, tMin, tMax, tRings, tType)
     
@@ -1211,6 +1212,7 @@ end
 
 -- this function has been revised to factor in the value of friendly units --
 function AIFindBrainNukeTargetInRangeSorian( aiBrain, launcher, maxRange, atkPri, nukeCount, oldTarget )
+	local antiNukes, retPosition
 
 	local EntityCategoryContains = EntityCategoryContains
 

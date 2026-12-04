@@ -197,6 +197,7 @@ BuilderManager = Class {
 	-- and then one of the tasks in the possible tasks is randomly selected
 
     GetHighestBuilder = function( self, unit, aiBrain )
+		local TaskName
 		
 		-- use the BuilderParamCheck function specific to the Manager that called this function (ie. Engineer or Factory)
         local BuilderParamCheck = self.BuilderParamCheck		
