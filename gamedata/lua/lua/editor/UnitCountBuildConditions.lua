@@ -1080,7 +1080,8 @@ function MassExtractorHasStorageAndLessDefense(aiBrain, locationType, mindistanc
     -- both come in entity id order, so the first match is the same - the area query costs about 0.4 ms per call
 	for _,v in GetListOfUnits( aiBrain, EXTRACTORS, false ) do
 
-        if not v.Dead and v:GetFractionComplete() == 1 then
+        -- like the area query: not dead, not already destroyed (still in the army list until the end of the tick)
+        if not v.Dead and not v:BeenDestroyed() and v:GetFractionComplete() == 1 then
 
             mexposition = v.CachePosition
 
