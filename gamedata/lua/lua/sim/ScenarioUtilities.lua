@@ -739,7 +739,18 @@ function CreateResources()
     
     -- mass point share is how many mass points should be considered necessary before offensive actions can commence - max is 12 + number of players
     -- this is useful in driving offensive action on mass heavy maps where the mex count might be stupidly large or low player counts on large maps
-    ScenarioInfo.MassPointShare = math.min( 12 + ScenarioInfo.Options.PlayerCount, math.floor(ScenarioInfo.NumMassPoints/ScenarioInfo.Options.PlayerCount) - 1)
+
+    -- METAL WORLD replaces every mass point with 9 hidden markers, and 6 extractors fit on each of those spots
+    -- so the share is worked out on the real deposits and then expressed in extractors - on all other maps both values are unchanged
+    ScenarioInfo.MassPointDeposits = ScenarioInfo.NumMassPoints
+    ScenarioInfo.ExtractorsPerDeposit = 1
+
+    if ScenarioInfo.MetalWorld then
+        ScenarioInfo.MassPointDeposits = math.floor(ScenarioInfo.NumMassPoints/9)
+        ScenarioInfo.ExtractorsPerDeposit = 6
+    end
+
+    ScenarioInfo.MassPointShare = math.min( 12 + ScenarioInfo.Options.PlayerCount, math.floor(ScenarioInfo.MassPointDeposits/ScenarioInfo.Options.PlayerCount) - 1) * ScenarioInfo.ExtractorsPerDeposit
     
     LOG("*AI DEBUG Player Mass Point Share is "..ScenarioInfo.MassPointShare)
   	
@@ -961,10 +972,11 @@ function InitializeArmies()
             aiBrain.OutnumberedRatio = math.max( 1, ScenarioInfo.biggestTeamSize/aiBrain.TeamSize )
 
             -- each brain can store a different amount of points, based upon team size, player count and OutnumberedRatio
-            aiBrain.MassPointShare = math.min( 12 + ScenarioInfo.Options.PlayerCount, math.floor(ScenarioInfo.NumMassPoints/ScenarioInfo.Options.PlayerCount) - 1)
+            -- counted in deposits and expressed in extractors (see CreateResources - differs from the marker count only on METAL WORLD)
+            aiBrain.MassPointShare = math.min( 12 + ScenarioInfo.Options.PlayerCount, math.floor(ScenarioInfo.MassPointDeposits/ScenarioInfo.Options.PlayerCount) - 1) * ScenarioInfo.ExtractorsPerDeposit
 
             if aiBrain.OutnumberedRatio >= aiBrain.CheatValue then
-                aiBrain.MassPointShare = math.min( math.floor(ScenarioInfo.NumMassPoints/ScenarioInfo.Options.PlayerCount) + 1, math.floor(aiBrain.MassPointShare * (aiBrain.OutnumberedRatio/aiBrain.CheatValue)))
+                aiBrain.MassPointShare = math.min( (math.floor(ScenarioInfo.MassPointDeposits/ScenarioInfo.Options.PlayerCount) + 1) * ScenarioInfo.ExtractorsPerDeposit, math.floor(aiBrain.MassPointShare * (aiBrain.OutnumberedRatio/aiBrain.CheatValue)))
             end
 
             import('/lua/ai/aiutilities.lua').SetupAICheat( aiBrain )
