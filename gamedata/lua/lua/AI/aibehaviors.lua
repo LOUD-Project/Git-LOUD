@@ -7316,8 +7316,8 @@ function FatBoyThread( fatboy, aiBrain )
 	
 	while fatboy and (not fatboy.dead) do
 
-		-- while fatboy is NOT in the Army Pool and there is some unit cap available --
-		if (not fatboy.PlatoonHandle == pool) and (aiBrain.IgnoreArmyCaps or ( (GetArmyUnitCostTotal(aiBrain.ArmyIndex) / GetArmyUnitCap(aiBrain.ArmyIndex)) < .95) ) then
+		-- while fatboy is in the Army Pool (not in a platoon) and there is some unit cap available --
+		if fatboy.PlatoonHandle == pool and (aiBrain.IgnoreArmyCaps or ( (GetArmyUnitCostTotal(aiBrain.ArmyIndex) / GetArmyUnitCap(aiBrain.ArmyIndex)) < .95) ) then
 		
 			-- check the current storage levels every 10 seconds
 			EnergyStorage = GetEconomyStored( aiBrain, 'ENERGY')
