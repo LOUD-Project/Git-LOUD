@@ -7314,7 +7314,7 @@ function FatBoyThread( fatboy, aiBrain )
 	-- I provide it in code here but it could be part of the FATBOY blueprint in the AI section
 	local untlist = {'uel0303', 'uel0307', 'uel0304', 'xel0305', 'xel0306', 'delk002', }
 	
-	while fatboy and (not fatboy.dead) do
+	while fatboy and (not fatboy.Dead) do
 
 		-- while fatboy is NOT in the Army Pool and there is some unit cap available --
 		if (not fatboy.PlatoonHandle == pool) and (aiBrain.IgnoreArmyCaps or ( (GetArmyUnitCostTotal(aiBrain.ArmyIndex) / GetArmyUnitCap(aiBrain.ArmyIndex)) < .95) ) then
@@ -7384,7 +7384,7 @@ function CarrierThread ( carrier, aiBrain )
 	
 		carrier.RTB = false
 	
-		while (not carrier.dead) and (not carrier.RTB) do
+		while (not carrier.Dead) and (not carrier.RTB) do
 		
 			WaitTicks(40)
 
@@ -8485,7 +8485,7 @@ function FactorySelfEnhanceThread ( unit, faction, aiBrain, manager )
 							WaitTicks(11)
 						until unit.Dead or IsUnitState(unit,'Enhancing')
 					
-						if IsUnitState(unit,'Enhancing') and not unit.Dead then
+						if not unit.Dead and IsUnitState(unit,'Enhancing') then
 						
                             if DisplayFactoryBuilds then
                                 unit:SetCustomName(repr(CurrentEnhancement))
@@ -8506,7 +8506,7 @@ function FactorySelfEnhanceThread ( unit, faction, aiBrain, manager )
 							end
 						end
               
-						if HasEnhancement( unit, CurrentEnhancement) and not unit.Dead then
+						if not unit.Dead and HasEnhancement( unit, CurrentEnhancement) then
 							
 							if FactoryEnhanceDialog then
 								LOG( body.." completed "..repr(CurrentEnhancement).." on tick "..GetGameTick() )

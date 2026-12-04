@@ -2662,7 +2662,7 @@ function TeleportLocationBlocked( self, targetPos )
 	
 	for num, brain in BRAINS do
 	
-		if not IsAlly( aiBrain.ArmyIndex, brain.ArmyIndex ) and aiBrain.Armyindex != brain.ArmyIndex then
+		if aiBrain.ArmyIndex != brain.ArmyIndex and not IsAlly( aiBrain.ArmyIndex, brain.ArmyIndex ) then
 		
 			unitList = GetListOfUnits( brain, categories.ANTITELEPORT, false, true)
 			
