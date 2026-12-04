@@ -137,6 +137,7 @@ function UpgradeClickFunc(self, event)
 end
 --configuration window
 function ConfigureUpgrades()
+	local FactionIndexTable
 
 	local window = Bitmap(GetFrame(0))
     

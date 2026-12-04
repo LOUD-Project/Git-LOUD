@@ -104,6 +104,7 @@ PhxLib.cleanUnitName = function(bp)
 end
 
 PhxLib.getTechLevel = function(bp)
+    local Tier
     if(bp.Categories) then
         local completeCategoriesList = ''
         for curKey,curCategory in pairs(bp.Categories) do

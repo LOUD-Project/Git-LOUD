@@ -87,7 +87,7 @@ function CreateUI(inParent)
 
     SetLayout()
 
-    function EndBehavior(mode, data)
+    local function EndBehavior(mode, data)
         if mode == 'ping' and data.groupID and not data.isCancel then
             UIPing.DoPing(data.pingtype)
             local position = GetMouseWorldPos()
@@ -292,7 +292,7 @@ function UpdateObjectiveItems(skipAnnounce)
         group.icon.flash.cycles = 0
         group.icon.flash.dir = 1
         group.icon.flash.OnFrame = function(self, delta)
-            newAlpha = self:GetAlpha() + (delta * 2 * self.dir)
+            local newAlpha = self:GetAlpha() + (delta * 2 * self.dir)
             if newAlpha > .5 then
                 newAlpha = .5
                 self.dir = -1

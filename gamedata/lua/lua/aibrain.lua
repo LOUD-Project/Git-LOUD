@@ -859,6 +859,7 @@ AIBrain = Class(moho.aibrain_methods) {
     end,
 
     OnCreateAI = function(self, planName)
+		local IsNicknameALoudNickname
 	
 		self.BrainType = 'AI'		
 		

@@ -847,7 +847,7 @@ function SetHasSupcom(supcomInstalled)
 end
 
 function SetHasForgedAlliance(faInstalled)
-    hadFA = faInstalled
+    local hadFA = faInstalled
 end
 
 function FindSlotForID(id)
@@ -2022,7 +2022,7 @@ local function UpdateGame()
         GUI.changeMapButton.label:SetText(LOC('<LOC tooltipui0145>'))
 		
         GUI.changeMapButton.OnClick = function(self, modifiers)
-            modstatus = ModManager.ClientModStatus(gameInfo.GameMods)
+            local modstatus = ModManager.ClientModStatus(gameInfo.GameMods)
             ModManager.CreateDialog(GUI, true, OnModsChanged, true, modstatus)
         end
 		
@@ -5362,8 +5362,8 @@ function CreateBigPreview(parent)
 	-- So, we'll scale the map preview to fit the Overlay, not the other way around.
 	bMP.Overlay = Bitmap(bMP, UIUtil.SkinnableFile("/lobby/lan-game-lobby/map-pane-border-big_bmp.dds"))
 	
-	scWidth = GetFrame(0).Width() -- Get the Game's Width & Height values.
-	scHeight = GetFrame(0).Height()
+	local scWidth = GetFrame(0).Width() -- Get the Game's Width & Height values.
+	local scHeight = GetFrame(0).Height()
 	
 	bMP.Overlay.Width:Set(scHeight*0.75)
 	bMP.Overlay.Height:Set(scHeight*0.75)

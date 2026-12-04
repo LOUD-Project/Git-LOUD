@@ -288,7 +288,7 @@ local function CreateLoadPresetDialog(parent, modListTable, modStatus)
     LayoutHelpers.AtLeftTopIn(presets, dialog, 30, 5)
     LayoutHelpers.AtRightIn(presets, dialog, 64)
     LayoutHelpers.AtBottomIn(presets, dialog, 5)
-	presetsScroll = UIUtil.CreateVertScrollbarFor(presets)
+	local presetsScroll = UIUtil.CreateVertScrollbarFor(presets)
 
 	local userPresets = Prefs.GetFromCurrentProfile('UserPresets')
 

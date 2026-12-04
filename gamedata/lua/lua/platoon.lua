@@ -1127,6 +1127,7 @@ Platoon = Class(PlatoonMethods) {
 		
 		-- this function will return a 3D position and a named marker
 		local GetClosestSafePathNodeInRadiusByLayerLOUD = function( location, seeksafest, goalseek, threatmodifier, blockingcheck )
+            local closestmark
 
             -- the marker list is the master list of all movement markers of the Platoons current layer (Land, Amphib, Air, Water)
 			if markerlist[1] and location then

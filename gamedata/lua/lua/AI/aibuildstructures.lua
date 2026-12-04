@@ -482,6 +482,7 @@ end
 -- the RallyPointRadius determiness the creation of auto-rally points for this base
 -- both values get defaulted if not present  
 function AINewExpansionBase( aiBrain, baseName, position, engineer, constructionData )
+	local baseValue
 
 	if (not engineer.Dead) then
 

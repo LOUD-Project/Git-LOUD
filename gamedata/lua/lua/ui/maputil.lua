@@ -183,6 +183,7 @@ end
 -- I've made this function so it works with the old data format and the new
 -- Returning an empty table means scenario data was ill formed
 function GetStartPositions(scenario)
+    local pos
 
     local saveData = {}
 	

@@ -22,7 +22,7 @@ function CreateSecondView()
     if GetNumRootFrames() < 2 then return end
     
     ClearFrame(1)
-    secondHeadGroup = Group(GetFrame(1), "secondHeadGroup")
+    local secondHeadGroup = Group(GetFrame(1), "secondHeadGroup")
     LayoutHelpers.FillParent(secondHeadGroup, GetFrame(1))
 
     view = import('/lua/ui/controls/worldview.lua').WorldView(secondHeadGroup, 'CameraHead2', 1, false) -- depth value should be below minimap

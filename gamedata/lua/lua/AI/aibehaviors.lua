@@ -7036,6 +7036,7 @@ end
 -- and has no means of making one -- weights towards counted and primary bases first
 -- primary bases are allowed to exceed the engineer cap by 1
 function EngineerTransferAI( self, aiBrain )
+    local capCheck
 
     local EngineerTransferDialog = false
 
@@ -9719,6 +9720,7 @@ end
 
 
 function CheckBlockingTerrain( pos, targetPos )
+    local nextposHeight
 
     local GetTerrainHeight = GetTerrainHeight	
 

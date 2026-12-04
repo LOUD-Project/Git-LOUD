@@ -139,7 +139,7 @@ function LazyVarMetaTable:Destroy()
 end
 
 function Create(initial)
-    result = {&1&4}
+    local result = {&1&4}
     setmetatable(result, LazyVarMetaTable)
     result[1] = initial or 0
     result.used_by = {}

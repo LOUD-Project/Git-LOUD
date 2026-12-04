@@ -114,7 +114,7 @@ function CreateScrollableContent(area, create, populate, empty)
 
         -- compute where we end up
         local size = self.NumberOfElements
-        first = math.max(math.min(size - self.NumberOfUIElements , math.floor(top)), 0) 
+        local first = math.max(math.min(size - self.NumberOfUIElements , math.floor(top)), 0) 
 
         -- check if it is different
         if first == self.First then return end

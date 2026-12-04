@@ -45,7 +45,7 @@ local setmetatable = setmetatable
 --------------------------------------------------------------------------------------
 local function metacleanup(obj)
     local name = type(obj)
-    mmt = {
+    local mmt = {
         __newindex = function(table,key,value)
             error(string.format("Attempt to set attribute '%s' on %s", tostring(key), name), 2)
         end,
