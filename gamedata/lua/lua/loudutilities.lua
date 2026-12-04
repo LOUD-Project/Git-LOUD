@@ -3667,6 +3667,31 @@ end
 
 -- This particular version of the pathgenerator takes into account casualties along the path
 -- which makes path selections sensitive to threat that might prevent them from getting to a goal
+-- The path generators below keep their queue sorted by cost + goaldist (smallest first) and always take entry 1.
+-- They used to append new entries and sort the whole queue after every step; this puts each new entry at its
+-- place instead (binary search). Without equal keys the order is exactly the same as after the sort; entries with
+-- the same key now stay in the order they were added (table.sort gave them in no defined order).
+function PathQueueInsert( queue, fork )
+
+    local key = fork.cost + fork.goaldist
+
+    local lo = 1
+    local hi = LOUDGETN(queue)
+
+    while lo <= hi do
+
+        local mid = LOUDFLOOR( (lo + hi) * .5 )
+        local q = queue[mid]
+
+        if (q.cost + q.goaldist) <= key then
+            lo = mid + 1
+        else
+            hi = mid - 1
+        end
+    end
+
+    LOUDINSERT( queue, lo, fork )
+end
 function PathGeneratorAir( aiBrain )
 	
 	local GetThreatBetweenPositions = GetThreatBetweenPositions
@@ -3828,10 +3853,9 @@ function PathGeneratorAir( aiBrain )
 		
 			fork.threat = Threat - threat   --- we capture the declining amount of threat we can absorb
 
-			LOUDINSERT(queue,fork)
+			PathQueueInsert(queue,fork)
 		end
 
-		LOUDSORT(queue, function(a,b) return (a.cost + a.goaldist) < (b.cost + b.goaldist) end)
 
 		return false, 0, false, 0
 	end		
@@ -4107,10 +4131,9 @@ function PathGeneratorAmphibious(aiBrain)
 
 			fork.threat = Threat - threat
 
-			LOUDINSERT(queue,fork)
+			PathQueueInsert(queue,fork)
 		end
 
-		LOUDSORT(queue, function(a,b) return (a.cost + a.goaldist) < (b.cost + b.goaldist) end)
 		
 		return false, 0, false, 0
 	end
@@ -4343,10 +4366,9 @@ function PathGeneratorLand(aiBrain)
 
 			fork.threat = Threat - threat
 
-			LOUDINSERT(queue,fork)
+			PathQueueInsert(queue,fork)
 		end
 
-		LOUDSORT(queue, function(a,b) return (a.cost + a.goaldist) < (b.cost + b.goaldist) end)
 
 		return false, 0, false, 0
 	end		
@@ -4584,10 +4606,9 @@ function PathGeneratorWater(aiBrain)
 
 			fork.threat = Threat - threat
 
-			LOUDINSERT(queue,fork)
+			PathQueueInsert(queue,fork)
 		end
 
-		LOUDSORT(queue, function(a,b) return (a.cost + a.goaldist) < (b.cost + b.goaldist) end)
 
 		return false, 0, false, 0
 	end		
