@@ -762,7 +762,7 @@ function AIFindNavalDefensivePointForDP( aiBrain, locationType, radius, tMin, tM
         end
         
         if LOUDGETN(positions) < 1 then
-            local positions = LOUDCONCAT(positions,AIUtils.AIGetMarkersAroundLocation( aiBrain, 'NavalDefensivePoint', test_position, radius, tMin, tMax, tRings, tType))
+            positions = LOUDCONCAT(positions,AIUtils.AIGetMarkersAroundLocation( aiBrain, 'NavalDefensivePoint', test_position, radius, tMin, tMax, tRings, tType))
         end
 
 		LOUDSORT(positions, function(a,b) local VDist2Sq = VDist2Sq return VDist2Sq(a.Position[1],a.Position[3], test_position[1],test_position[3]) < VDist2Sq(b.Position[1],b.Position[3], test_position[1],test_position[3] ) end )

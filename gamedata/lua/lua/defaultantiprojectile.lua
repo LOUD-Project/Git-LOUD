@@ -75,7 +75,7 @@ Flare = Class(Entity) {
 
         local ProjectileDialog = ScenarioInfo.ProjectileDialog
         
-        if LOUDENTITY(self.RedirectCat, other) and self.Army ~= GetArmy(other) and not other.Deflected then
+        if not other.Deflected and LOUDENTITY(self.RedirectCat, other) and self.Army ~= GetArmy(other) then
         
        		if ProjectileDialog then
                 LOG("*AI DEBUG Flare Collision - Redirecting "..repr(other).." to "..repr(self.Owner) )
@@ -118,7 +118,7 @@ AAFlare = Class(Entity) {
             LOG("*AI DEBUG AAFlare OnCollision")
         end
 		
-        if LOUDENTITY(self.RedirectCat, other) and self.Army ~= GetArmy(other) and not other.Deflected then
+        if not other.Deflected and LOUDENTITY(self.RedirectCat, other) and self.Army ~= GetArmy(other) then
 
             if ProjectileDialog then
                 LOG("*AI DEBUG AAFlare Collision - New target")
@@ -573,7 +573,7 @@ MissileTorpDestroy = Class(Entity) {
 	    -- Return true to process this collision, false to ignore it.
 		OnCollisionCheck = function(self, other)
 
-            if other != self.EnemyProj and IsEnemy( self.Army, GetArmy(other) ) and not other.hit then
+            if other != self.EnemyProj and not other.hit and IsEnemy( self.Army, GetArmy(other) ) then
 
                 -- check if we can touch the projectile  [161]
                 local match = false
@@ -600,7 +600,7 @@ MissileTorpDestroy = Class(Entity) {
                     SetDrawScale( other, 0.1 )
                 end
 
-                if self and (not BeenDestroyed(self)) and self.EnemyProj and (not BeenDestroyed(self.EnemyProj)) and not self.Owner.Dead then
+                if self and self.EnemyProj and (not BeenDestroyed(self)) and (not BeenDestroyed(self.EnemyProj)) and not self.Owner.Dead then
 				
                     LOUDSTATE( self, self.RedirectingState)
                     

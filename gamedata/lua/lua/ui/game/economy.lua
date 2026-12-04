@@ -506,7 +506,7 @@ function ConfigureBeatFunction()
 end
 
 function ToggleEconPanel(state)
-    if import("/lua/ui/game/gamemain.lua").gameUIHidden and state ~= nil then
+    if state ~= nil and import("/lua/ui/game/gamemain.lua").gameUIHidden then
         return
     end
     import(UIUtil.GetLayoutFilename('economy')).TogglePanelAnimation(state)

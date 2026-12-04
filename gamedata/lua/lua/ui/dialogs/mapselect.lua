@@ -491,7 +491,7 @@ function CreateDialog(selectBehavior, exitBehavior, over, singlePlayer, defaultS
     mapList.OnKeySelect = function(self,row)
         -- If this is a true folder, open it and repop the map list
         local fold = folders[folderMap[row + 1].folder]
-        if table.getsize(fold.maps) > 1 and not folderMap[row + 1].map then
+        if not folderMap[row + 1].map and table.getsize(fold.maps) > 1 then
             fold.open = true
             PopulateMapList()
             mapList:SetSelection(row)
@@ -506,7 +506,7 @@ function CreateDialog(selectBehavior, exitBehavior, over, singlePlayer, defaultS
     mapList.OnClick = function(self, row, noSound)
         -- If this is a true folder, toggle it and repop the map list
         local fold = folders[folderMap[row + 1].folder]
-        if table.getsize(fold.maps) > 1 and not folderMap[row + 1].map then
+        if not folderMap[row + 1].map and table.getsize(fold.maps) > 1 then
             fold.open = not fold.open
             PopulateMapList()
             return
@@ -522,7 +522,7 @@ function CreateDialog(selectBehavior, exitBehavior, over, singlePlayer, defaultS
     mapList.OnDoubleClick = function(self, row)
         -- If this is a true folder, toggle it and repop the map list
         local fold = folders[folderMap[row + 1].folder]
-        if table.getsize(fold.maps) > 1 and not folderMap[row + 1].map then
+        if not folderMap[row + 1].map and table.getsize(fold.maps) > 1 then
             fold.open = not fold.open
             PopulateMapList()
             return

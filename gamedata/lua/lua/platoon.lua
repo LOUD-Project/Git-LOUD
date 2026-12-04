@@ -171,11 +171,11 @@ local function WatchForNotBuilding( eng, platoon )
 
 	WaitTicks(4)
 		
-	while eng and (not eng.Dead) and (not IsIdleState(eng)) and not eng.Fighting do	
+	while eng and (not eng.Dead) and not eng.Fighting and (not IsIdleState(eng)) do	
 		
 		WaitTicks(20)
 
-		if (not BeenDestroyed(eng)) and (not eng.Dead) and engLastPos then
+		if (not eng.Dead) and engLastPos and (not BeenDestroyed(eng)) then
 		
 			if (not IsUnitState( eng, "Capturing" )) and (not IsUnitState( eng, "Reclaiming" ))
 				and (not IsUnitState( eng, "Repairing" )) and (not IsUnitState( eng, "Moving" ))
@@ -207,7 +207,7 @@ local function WatchForNotBuilding( eng, platoon )
 		engLastPos = LOUDCOPY(engPos)
 	end
 	
-	if (not BeenDestroyed(eng)) and (not eng.Dead) and ( IsIdleState(eng) or eng.Fighting ) then
+	if (not eng.Dead) and (not BeenDestroyed(eng)) and ( IsIdleState(eng) or eng.Fighting ) then
 		
 		-- we didn't issue a build or we did a reclaim then just run PBC as is --
 		if eng.IssuedReclaimCommand then
@@ -223,7 +223,7 @@ local function WatchForNotBuilding( eng, platoon )
         end
 	end
 	
-	if (not BeenDestroyed(eng)) and not eng.Dead then
+	if not eng.Dead and (not BeenDestroyed(eng)) then
 	
 		WARN("*AI DEBUG Eng "..repr(eng.EntityID).." exits WFNB from ????? - dead is "..repr(eng.Dead).." on tick "..GetGameTick() )
 	end
@@ -388,7 +388,7 @@ Platoon = Class(PlatoonMethods) {
         local triggerpoint = startsize * triggervalue
         local count = 0
 
-        while PlatoonExists(aiBrain,self) and self.WatchPlatoon do
+        while self.WatchPlatoon and PlatoonExists(aiBrain,self) do
         
             count = 0
             
@@ -813,7 +813,7 @@ Platoon = Class(PlatoonMethods) {
 						
 						if self.CreationTime == CurrentTime then
 					
-							if BuilderName and not LOUDFIND( BuilderName, 'Eng RTB') and self.BuilderLocation then
+							if BuilderName and self.BuilderLocation and not LOUDFIND( BuilderName, 'Eng RTB') then
                                 
 								v.failedbuilds = (v.failedbuilds + 1) or 1
                         
@@ -892,7 +892,12 @@ Platoon = Class(PlatoonMethods) {
 
         local PathFindingDialog         = ScenarioInfo.PathFindingDialog or false
 
-        local dialog = "*AI DEBUG "..aiBrain.Nickname.." PathFind "..repr(platoon.BuilderName or platoon).." "..repr(platoon.BuilderInstance).." "..platoonLayer
+        -- only built when the dialog is on - every use below is inside 'if PathFindingDialog'
+        local dialog
+
+        if PathFindingDialog then
+            dialog = "*AI DEBUG "..aiBrain.Nickname.." PathFind "..repr(platoon.BuilderName or platoon).." "..repr(platoon.BuilderInstance).." "..platoonLayer
+        end
 
         local GetPlatoonUnits           = GetPlatoonUnits
 		local GetUnitsAroundPoint       = GetUnitsAroundPoint
@@ -1928,7 +1933,7 @@ Platoon = Class(PlatoonMethods) {
 		StuckCount = 0      -- the number of consecutive iterations without movement
 		
 		-- Monitor the platoons distance to the base watching for death, stuck or idle, and checking for transports
-        while (not count) and PlatoonExists(aiBrain, self) and distance > rtbdistance do
+        while (not count) and distance > rtbdistance and PlatoonExists(aiBrain, self) do
 
             if RTBDialog then
                 LOG( dialog.." cycle "..cyclecount.."  distance "..string.format("%.1f",distance).."  RTBLocation is "..repr(RTBLocation ) )
@@ -3126,7 +3131,7 @@ Platoon = Class(PlatoonMethods) {
                 LOG( body.." moving to "..repr(PCat).." marker "..repr(marker).." proximity trigger is "..UntRadius )
             end
 
-			while PlatoonExists(aiBrain,self) and marker and guardtime < guardTimer do
+			while marker and guardtime < guardTimer and PlatoonExists(aiBrain,self) do
 				
 				position = GetPlatoonPosition(self) or false
 			
@@ -3295,7 +3300,7 @@ Platoon = Class(PlatoonMethods) {
                 end
 			end
             
-			if PlatoonExists(aiBrain,self) and self.MoveThread then
+			if self.MoveThread and PlatoonExists(aiBrain,self) then
 				self:KillMoveThread()
 			end
             
@@ -3893,7 +3898,7 @@ Platoon = Class(PlatoonMethods) {
 						self.MoveThread = self:ForkThread( self.MovePlatoon, path, PlatoonFormation, bAggroMove, 32)
 					end
 				
-					if PlatoonExists(aiBrain,self) and not self.MoveThread then
+					if not self.MoveThread and PlatoonExists(aiBrain,self) then
 
                         lastmarker = LOUDCOPY(marker)
 						marker = false
@@ -4014,7 +4019,7 @@ Platoon = Class(PlatoonMethods) {
 			local numberOfUnitsInPlatoon = 0
 
 			-- the guard cycle starts here --
-			while PlatoonExists(aiBrain,self) and marker and guardtime < guardTimer do
+			while marker and guardtime < guardTimer and PlatoonExists(aiBrain,self) do
 			
 				if not guarding then
             
@@ -4506,7 +4511,7 @@ Platoon = Class(PlatoonMethods) {
                 LOG("*AI DEBUG "..aiBrain.Nickname.." GPAI Amphib "..self.BuilderName.." "..self.BuilderInstance.." moving to "..repr(PCat).." marker "..repr(marker).." distance "..VDist3( position, marker).." proximity trigger is "..UntRadius )
             end
 
-			while PlatoonExists(aiBrain,self) and marker and guardtime < guardTimer do
+			while marker and guardtime < guardTimer and PlatoonExists(aiBrain,self) do
 				
 				position = GetPlatoonPosition(self) or false
 			
@@ -4656,7 +4661,7 @@ Platoon = Class(PlatoonMethods) {
                 end
 			end
             
-			if PlatoonExists(aiBrain,self) and self.MoveThread then
+			if self.MoveThread and PlatoonExists(aiBrain,self) then
 				self:KillMoveThread()
 			end
             
@@ -5217,7 +5222,7 @@ Platoon = Class(PlatoonMethods) {
 						self.MoveThread = self:ForkThread( self.MovePlatoon, path, PlatoonFormation, bAggroMove, 25)
 					end
 				
-					if PlatoonExists(aiBrain,self) and not self.MoveThread then
+					if not self.MoveThread and PlatoonExists(aiBrain,self) then
 					
 						lastmarker = LOUDCOPY(marker)
 				
@@ -5235,7 +5240,7 @@ Platoon = Class(PlatoonMethods) {
 
 			distance = VDist3( GetPlatoonPosition(self), marker )			
 
-			while PlatoonExists(aiBrain,self) and marker and distance > UntRadius and guardtime < guardTimer do
+			while marker and distance > UntRadius and guardtime < guardTimer and PlatoonExists(aiBrain,self) do
 
 				position = GetPlatoonPosition(self) or false
 				
@@ -5333,7 +5338,7 @@ Platoon = Class(PlatoonMethods) {
 			-- if we still have a marker - stop any move thread -- otherwise find a new point
 			if marker then
 			
-				if PlatoonExists(aiBrain,self) and self.MoveThread then
+				if self.MoveThread and PlatoonExists(aiBrain,self) then
 
 					self:KillMoveThread()
 				end
@@ -6425,7 +6430,7 @@ Platoon = Class(PlatoonMethods) {
                                     position = v.Position
 
 									--- if calling platoon still alive, still in distress, and it's not ourselves
-									if PlatoonExists(brain, distressplatoon) and distressplatoon.UnderAttack and distressplatoon.DistressCall and (not LOUDEQUAL( distressplatoon, platoon)) then
+									if distressplatoon.UnderAttack and distressplatoon.DistressCall and PlatoonExists(brain, distressplatoon) and (not LOUDEQUAL( distressplatoon, platoon)) then
 
 										rangetoalert = VDist3( platoonposition, position )
 
@@ -6529,7 +6534,7 @@ Platoon = Class(PlatoonMethods) {
 		-- mark the platoon as running the AI
 		self.DistressResponseAIRunning = true
 		
-		while PlatoonExists(aiBrain,self) and self.DistressResponseAIRunning do
+		while self.DistressResponseAIRunning and PlatoonExists(aiBrain,self) do
 
 			platoonPos = GetPlatoonPosition(self) or false
 			
@@ -6595,7 +6600,7 @@ Platoon = Class(PlatoonMethods) {
                         IssueClearCommands( GetPlatoonUnits(self) )
 
 						-- Head towards position and repeat until there is no distressLocation
-						while PlatoonExists(aiBrain, self) and distressLocation and self.DistressResponseAIRunning do
+						while distressLocation and self.DistressResponseAIRunning and PlatoonExists(aiBrain, self) do
                         
 							moveLocation = LOUDCOPY(distressLocation)
 
@@ -6713,7 +6718,7 @@ Platoon = Class(PlatoonMethods) {
 							-- underway to distress position, check threat at position still greater than threshold
                             -- also, watch for stalled movement
                             -- when within 65 start seeking local targets to prosecute
-							while PlatoonExists(aiBrain, self) and moveLocation do
+							while moveLocation and PlatoonExists(aiBrain, self) do
 
                                 if self.DistressResponseAIRunning then
 
@@ -6836,7 +6841,7 @@ Platoon = Class(PlatoonMethods) {
 								
                             end    
 
-							if PlatoonExists(aiBrain, self) and self.DistressResponseAIRunning then
+							if self.DistressResponseAIRunning and PlatoonExists(aiBrain, self) then
                             
                                 WaitTicks(3)
 							
@@ -6861,7 +6866,7 @@ Platoon = Class(PlatoonMethods) {
 						end
 
                         -- return to previous task if no distressLocation
-						if PlatoonExists(aiBrain, self) and not distressLocation then
+						if not distressLocation and PlatoonExists(aiBrain, self) then
                         
                             self.UsingTransport = false
                             
@@ -7232,7 +7237,7 @@ Platoon = Class(PlatoonMethods) {
         local units = GetPlatoonUnits(self)
         
         for _,v in Structures do
-            if (not v.Dead) and v:GetHealthPercent() < .8 and (not v.BeingReclaimed) then
+            if (not v.Dead) and (not v.BeingReclaimed) and v:GetHealthPercent() < .8 then
                 self:Stop()
                 IssueRepair( units, v )
 				unitbeingrepaired = v
@@ -7804,7 +7809,7 @@ Platoon = Class(PlatoonMethods) {
 						self:AddDestroyCallback(deathFunction)
 	
 						-- loop here until the engineer signals that he's ready to start building
-						while PlatoonExists(aiBrain, self) and (not eng.Dead) and (not eng.NeedsBaseData) do
+						while (not eng.Dead) and (not eng.NeedsBaseData) and PlatoonExists(aiBrain, self) do
 							WaitTicks(15)
 						end
 
@@ -8500,7 +8505,7 @@ Platoon = Class(PlatoonMethods) {
 
 					path, reason = self.PlatoonGenerateSafePathToLOUD( aiBrain, self, 'Amphibious', engPos, buildPosition, mythreat, 200 )
 
-					if PlatoonExists(aiBrain,self) and (path and distance < 1200) and not eng.Dead then
+					if (path and distance < 1200) and not eng.Dead and PlatoonExists(aiBrain,self) then
                 
                         if EngineerDialog then
                             LOG( dialog.." forks to MoveEngineer with path having "..table.getn(path).." steps on tick "..GetGameTick() )
@@ -8596,7 +8601,7 @@ Platoon = Class(PlatoonMethods) {
 					-- loop in here if there is a movement thread
                     
 					-- it will continue to check conditions and will call for transport every 12th cycle
-					while (not eng.Dead) and eng.failedmoves < 10 and PlatoonExists(aiBrain, self) and self.MovingToWaypoint do
+					while (not eng.Dead) and eng.failedmoves < 10 and self.MovingToWaypoint and PlatoonExists(aiBrain, self) do
                     
                         engPos = GetPosition(eng) or false
 
@@ -8695,7 +8700,7 @@ Platoon = Class(PlatoonMethods) {
 			-- get the engineer moved to the goal --
 			if not eng.Dead and EngineerMoving() then
 			
-				if PlatoonExists( aiBrain, self ) and not eng.Dead then
+				if not eng.Dead and PlatoonExists( aiBrain, self ) then
 
 					self:Stop()
                     
@@ -9377,7 +9382,7 @@ Platoon = Class(PlatoonMethods) {
 			travelcount = 0
 			
 			-- Run this while moving to target location	-- check for stuck & re-check HiPri targets
-			while PlatoonExists(aiBrain, self) and platPos and targetLocation and VDist3( platPos, targetLocation ) > 35 do
+			while platPos and targetLocation and PlatoonExists(aiBrain, self) and VDist3( platPos, targetLocation ) > 35 do
 
                 oldplatpos = LOUDCOPY(platPos)
 
@@ -9904,7 +9909,7 @@ Platoon = Class(PlatoonMethods) {
             travelcount = 0
 			
             -- Move to target location and check self along the way -- try to call for transport if distant
-            while PlatoonExists(aiBrain, self) and platPos and targetLocation and VDist3( platPos, targetLocation ) > 35 do
+            while platPos and targetLocation and PlatoonExists(aiBrain, self) and VDist3( platPos, targetLocation ) > 35 do
 
                 local oldplatpos = LOUDCOPY(platPos)
 

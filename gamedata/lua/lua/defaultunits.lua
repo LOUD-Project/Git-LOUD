@@ -1288,7 +1288,7 @@ MobileUnit = Class(Unit) {
 
 		TrashDestroy(self.ReclaimEffectsBag)
 
-		if target and (not BeenDestroyed(target)) and target.BeingReclaimed then
+		if target and target.BeingReclaimed and (not BeenDestroyed(target)) then
 		
 			target:RevertRegenRate()
 			target.BeingReclaimed = false

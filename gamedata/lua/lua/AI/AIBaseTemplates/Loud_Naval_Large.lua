@@ -96,12 +96,12 @@ BaseBuilderTemplate {
         if personality == 'loud' then
 			
 			-- must be lots of water on a larger map with a high unit cap
-			if (aiBrain:GetMapWaterRatio() > .20 and ScenarioInfo.size[1] >= 1024) and GetArmyUnitCap(aiBrain.ArmyIndex) >= 1000 then
+			if (ScenarioInfo.size[1] >= 1024 and aiBrain:GetMapWaterRatio() > .20) and GetArmyUnitCap(aiBrain.ArmyIndex) >= 1000 then
 				return 100,false
 			end
 			
 			-- if it's a large water map but unit cap less is 1000 or less
-			if (aiBrain:GetMapWaterRatio() > .10 and ScenarioInfo.size[1] >= 1024) then
+			if (ScenarioInfo.size[1] >= 1024 and aiBrain:GetMapWaterRatio() > .10) then
 				return 80,false		-- return 80 should match the small naval base for random choice
 			end
         end

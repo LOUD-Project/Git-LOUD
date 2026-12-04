@@ -698,7 +698,7 @@ function GetFreeUnitsAroundPoint( aiBrain, category, location, radius, useRefuel
 	
 		for k,v in units do
 		
-			if not v.Dead and (not IsBeingBuilt(v)) and v.ArmyIndex == ArmyIndex then
+			if not v.Dead and v.ArmyIndex == ArmyIndex and (not IsBeingBuilt(v)) then
 			
 				-- select only units in the Army pool or not attached
 				if (not v.Attached) and (not v.PlatoonHandle or (v.PlatoonHandle == ArmyPool)) or (useRefuelPool and v.PlatoonHandle == RefuelPool) then
@@ -2330,7 +2330,7 @@ function AirUnitRefitThread( unit, aiBrain )
                 end
 
                 -- wait for the movement orders to execute --
-                while PlatoonExists(aiBrain, returnpool) and returnpool.MoveThread and ( (GetFuelRatio(unit) < fuellimit and GetFuelRatio(unit) != -1) or GetHealthPercent(unit) < healthlimit ) do
+                while returnpool.MoveThread and PlatoonExists(aiBrain, returnpool) and ( (GetFuelRatio(unit) < fuellimit and GetFuelRatio(unit) != -1) or GetHealthPercent(unit) < healthlimit ) do
                     WaitTicks(2)
                 end
 
@@ -2339,7 +2339,7 @@ function AirUnitRefitThread( unit, aiBrain )
                 end
                 
                 --- assign unit to RefuelPool (if it exists)
-                if PlatoonExists(aiBrain, returnpool ) and aiBrain.RefuelPool then
+                if aiBrain.RefuelPool and PlatoonExists(aiBrain, returnpool ) then
 
                     if RefitDialog then
                         LOG("*AI DEBUG "..aiBrain.Nickname.." "..returnpool.BuilderName.." arrives at airpad - Assigned to RefuelPool on tick "..GetGameTick() )
@@ -2662,7 +2662,7 @@ function TeleportLocationBlocked( self, targetPos )
 	
 	for num, brain in BRAINS do
 	
-		if not IsAlly( aiBrain.ArmyIndex, brain.ArmyIndex ) and aiBrain.Armyindex != brain.ArmyIndex then
+		if aiBrain.ArmyIndex != brain.ArmyIndex and not IsAlly( aiBrain.ArmyIndex, brain.ArmyIndex ) then
 		
 			unitList = GetListOfUnits( brain, categories.ANTITELEPORT, false, true)
 			
@@ -3531,7 +3531,7 @@ function DeadBaseMonitor( aiBrain )
                 end
 
 				-- if base has no engineers, no factories for 120 seconds AND no other structures
-				if EntityCategoryCount( ALLUNITS, EM.EngineerList ) <= 0 and BM[k].nofactorycount >= 6 and structurecount < 1 then
+				if BM[k].nofactorycount >= 6 and structurecount < 1 and EntityCategoryCount( ALLUNITS, EM.EngineerList ) <= 0 then
 				
                     if DeadBaseMonitorDialog then
                         LOG("*AI DEBUG "..aiBrain.Nickname.." DBM "..v.BaseName.." - removing base on tick "..GetGameTick() )
@@ -3667,6 +3667,31 @@ end
 
 -- This particular version of the pathgenerator takes into account casualties along the path
 -- which makes path selections sensitive to threat that might prevent them from getting to a goal
+-- The path generators below keep their queue sorted by cost + goaldist (smallest first) and always take entry 1.
+-- They used to append new entries and sort the whole queue after every step; this puts each new entry at its
+-- place instead (binary search). Without equal keys the order is exactly the same as after the sort; entries with
+-- the same key now stay in the order they were added (table.sort gave them in no defined order).
+function PathQueueInsert( queue, fork )
+
+    local key = fork.cost + fork.goaldist
+
+    local lo = 1
+    local hi = LOUDGETN(queue)
+
+    while lo <= hi do
+
+        local mid = LOUDFLOOR( (lo + hi) * .5 )
+        local q = queue[mid]
+
+        if (q.cost + q.goaldist) <= key then
+            lo = mid + 1
+        else
+            hi = mid - 1
+        end
+    end
+
+    LOUDINSERT( queue, lo, fork )
+end
 function PathGeneratorAir( aiBrain )
 	
 	local GetThreatBetweenPositions = GetThreatBetweenPositions
@@ -3828,10 +3853,9 @@ function PathGeneratorAir( aiBrain )
 		
 			fork.threat = Threat - threat   --- we capture the declining amount of threat we can absorb
 
-			LOUDINSERT(queue,fork)
+			PathQueueInsert(queue,fork)
 		end
 
-		LOUDSORT(queue, function(a,b) return (a.cost + a.goaldist) < (b.cost + b.goaldist) end)
 
 		return false, 0, false, 0
 	end		
@@ -4107,10 +4131,9 @@ function PathGeneratorAmphibious(aiBrain)
 
 			fork.threat = Threat - threat
 
-			LOUDINSERT(queue,fork)
+			PathQueueInsert(queue,fork)
 		end
 
-		LOUDSORT(queue, function(a,b) return (a.cost + a.goaldist) < (b.cost + b.goaldist) end)
 		
 		return false, 0, false, 0
 	end
@@ -4343,10 +4366,9 @@ function PathGeneratorLand(aiBrain)
 
 			fork.threat = Threat - threat
 
-			LOUDINSERT(queue,fork)
+			PathQueueInsert(queue,fork)
 		end
 
-		LOUDSORT(queue, function(a,b) return (a.cost + a.goaldist) < (b.cost + b.goaldist) end)
 
 		return false, 0, false, 0
 	end		
@@ -4584,10 +4606,9 @@ function PathGeneratorWater(aiBrain)
 
 			fork.threat = Threat - threat
 
-			LOUDINSERT(queue,fork)
+			PathQueueInsert(queue,fork)
 		end
 
-		LOUDSORT(queue, function(a,b) return (a.cost + a.goaldist) < (b.cost + b.goaldist) end)
 
 		return false, 0, false, 0
 	end		
@@ -5196,14 +5217,15 @@ function ParseIntelThread( aiBrain )
                                 LOG( dialog.." "..ThreatTypeName.." gets IMAP threat from "..repr(newPos).." of "..newthreat.." using "..Rings.." rings on tick "..GetGameTick() )
                             end
 
-                            -- total up the ring values just to verify that total matches 
-                            for _,v in GetThreatsAroundPosition( aiBrain, newPos, Rings, true, ThreatTypeName) do
-                                oldthreat = oldthreat + v[3]
-                            end
-                            
-                            oldthreat = LOUDFLOOR(oldthreat)
-                            
+                            -- total up the ring values just to verify that total matches - only read by the dialog below
                             if IntelDialog then
+
+                                for _,v in GetThreatsAroundPosition( aiBrain, newPos, Rings, true, ThreatTypeName) do
+                                    oldthreat = oldthreat + v[3]
+                                end
+
+                                oldthreat = LOUDFLOOR(oldthreat)
+
                                 if newthreat != oldthreat then
                                     WARN( dialog.." "..ThreatTypeName.." IMAP threat of "..newthreat.." modifier "..repr(ThresholdMult).." using "..Rings.." rings NO MATCH old is "..repr(oldthreat).." there are "..counter.." units involved")
                                 end
@@ -5230,10 +5252,13 @@ function ParseIntelThread( aiBrain )
                             end
 
                             -- NOTE: This command will only get those units that are detected --
-                            units = GetUnitsAroundPoint( aiBrain, threatcategories, newPos, unitgetrange, 'Enemy')
-						
+                            -- (only needed after tick 5400 - before that its result was never used)
+                            if GetGameTick() > 5400 then
+                                units = GetUnitsAroundPoint( aiBrain, threatcategories, newPos, unitgetrange, 'Enemy')
+                            end
+
                             -- and if we don't see anything - reduce it by 20%
-                            if (not units[1]) and GetGameTick() > 5400 then
+                            if GetGameTick() > 5400 and (not units[1]) then
                             
                                 if IntelDialog then
                                     LOG( dialog.." "..ThreatTypeName.." shows "..threatreport.." but I SEE no units - assigning 20% reduction")
@@ -5871,7 +5896,7 @@ function ParseIntelThread( aiBrain )
                     
                         aircount = aircount + 1
                     
-                        if u:GetFractionComplete() == 1 and not u.Dead then
+                        if not u.Dead and u:GetFractionComplete() == 1 then
 
                             if IsIdleState(u) or IsPaused(u) then 
                                 airidle = airidle + 1
@@ -5899,7 +5924,7 @@ function ParseIntelThread( aiBrain )
                     
                         landcount = landcount + 1
                         
-                        if u:GetFractionComplete() == 1 and not u.Dead then
+                        if not u.Dead and u:GetFractionComplete() == 1 then
 
                             if IsIdleState(u) or IsPaused(u) then 
                                 landidle = landidle + 1
@@ -5927,7 +5952,7 @@ function ParseIntelThread( aiBrain )
                     
                         navcount = navcount + 1
                         
-                        if u:GetFractionComplete() == 1 and not u.Dead then
+                        if not u.Dead and u:GetFractionComplete() == 1 then
 
                             if IsIdleState(u) or IsPaused(u) then 
                                 navidle = navidle + 1
@@ -5964,7 +5989,7 @@ function ParseIntelThread( aiBrain )
 
                 myaircount = myaircount + 1
 
-                if u:GetFractionComplete() == 1 and not u.Dead then
+                if not u.Dead and u:GetFractionComplete() == 1 then
 
                     if IsIdleState(u) or u.Upgrading then 
                         myairidle = myairidle + 1
@@ -6006,7 +6031,7 @@ function ParseIntelThread( aiBrain )
 
                 mylandcount = mylandcount + 1
 
-                if u:GetFractionComplete() == 1 and not u.Dead then
+                if not u.Dead and u:GetFractionComplete() == 1 then
 
                     if IsIdleState(u) or u.Upgrading then 
                         mylandidle = mylandidle + 1
@@ -6039,7 +6064,7 @@ function ParseIntelThread( aiBrain )
 
                 mynavalcount = mynavalcount + 1
 
-                if u:GetFractionComplete() == 1 and not u.Dead then
+                if not u.Dead and u:GetFractionComplete() == 1 then
 
                     if IsIdleState(u) or u.Upgrading then 
                         mynavalidle = mynavalidle + 1
@@ -6177,7 +6202,7 @@ function BuildScoutLocations( self )
                         LOUDINSERT(self.IL.MustScout, { Created = GetGameTimeSeconds() + 360, Position = startPos, TaggedBy = false } )
 
                         -- mark if enemy base is within 12km (danger close)
-                        if VDist3(myStart, startPos) < 600  and not self.EnemyBaseNear then
+                        if not self.EnemyBaseNear and VDist3(myStart, startPos) < 600 then
 
                             LOG("     "..self.Nickname.." distance to enemy is "..VDist3(myStart, startPos))
                             

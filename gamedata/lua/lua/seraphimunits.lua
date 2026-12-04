@@ -621,7 +621,7 @@ SEnergyBallUnit = Class(MobileUnit) {
 		        local filteredUnits = {}
 				
 		        for k,v in targets do
-		            if VDist3( location, v:GetPosition() ) >= weaponMinRange and v ~= self then
+		            if v ~= self and VDist3( location, v:GetPosition() ) >= weaponMinRange then
                         LOUDINSERT( filteredUnits, v )
                     end
                 end

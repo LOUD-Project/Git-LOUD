@@ -795,7 +795,7 @@ AAntiTorpedoProjectile = Class(SinglePolyTrailProjectile) {
 
     OnCollisionCheck = function( self, other )
     
-        if LOUDENTITY( categories.TORPEDO, other ) and not (self.Army == other.Army) then
+        if not (self.Army == other.Army) and LOUDENTITY( categories.TORPEDO, other ) then
         
             SetCollisionShape( other, 'none' )
             other:SetVelocity( 0 )

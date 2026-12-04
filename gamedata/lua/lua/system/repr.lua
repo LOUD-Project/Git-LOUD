@@ -23,7 +23,7 @@ local function get_names(t,maxdepth,result,prefix)
             if result[v]==nil or len(name) < len(result[v]) then
                 result[v] = name
 
-                if type(v)=='table' and maxdepth>0 then
+                if maxdepth>0 and type(v)=='table' then
                     get_names(v,maxdepth-1,result,name .. '.')
                 end
             end

@@ -122,7 +122,7 @@ function CreateSimDialogue(newDialogues)
                     LayoutHelpers.AtTopIn(dlg.btns[i], dlg, 5)
                 end
                 LayoutHelpers.AtHorizontalCenterIn(dlg.btns[i], dlg)
-            elseif math.mod(i, 2) == 1 and info.buttonText[i+1] then
+            elseif info.buttonText[i+1] and math.mod(i, 2) == 1 then
                 LayoutHelpers.Below(dlg.btns[i], dlg.btns[i-2], 5)
             elseif math.mod(i, 2) == 1 then
                 LayoutHelpers.Below(dlg.btns[i], dlg.btns[i-2], 5)

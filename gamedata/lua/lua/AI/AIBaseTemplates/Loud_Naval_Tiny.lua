@@ -83,12 +83,12 @@ BaseBuilderTemplate {
 				return 100, false
 			end
         
-			if aiBrain:GetMapWaterRatio() <= .20 and ScenarioInfo.size[1] <= 1024 then
+			if ScenarioInfo.size[1] <= 1024 and aiBrain:GetMapWaterRatio() <= .20 then
             
 				return 90, false
 			end
             
-            if aiBrain:GetMapWaterRatio() <= .20 and ScenarioInfo.size[1] > 1024 then
+            if ScenarioInfo.size[1] > 1024 and aiBrain:GetMapWaterRatio() <= .20 then
             
                 return 80, false
             end

@@ -251,14 +251,14 @@ function LifeThread( aiBrain, cdr )
             end
         end
         
-        if GetEconomyStoredRatio( aiBrain, 'MASS') >= 1 and mgiven > 0 then
+        if mgiven > 0 and GetEconomyStoredRatio( aiBrain, 'MASS') >= 1 then
         
             TakeResource( aiBrain, 'Mass', math.min( mgiven, 10 ))
             
             mgiven = mgiven - math.min( mgiven, 10 )
         end
         
-        if GetEconomyStoredRatio( aiBrain, 'ENERGY') >= 1 and egiven > 0 then
+        if egiven > 0 and GetEconomyStoredRatio( aiBrain, 'ENERGY') >= 1 then
         
             TakeResource( aiBrain, 'Energy', math.min( egiven, 120 ))
             
@@ -955,7 +955,7 @@ function CDREnhance( self, aiBrain )
 		end
 	end
 	
-	if unit and unit:HasEnhancement(finalenhancement) and ClearTaskOnComplete then
+	if unit and ClearTaskOnComplete and unit:HasEnhancement(finalenhancement) then
 	
 		local manager = 'PlatoonFormManager'
 		
@@ -1276,7 +1276,7 @@ function AirScoutingAI( self, aiBrain )
             
             local cyclecount, distance, loopcount
 
-            while PlatoonExists(aiBrain,self) and not reconcomplete do
+            while not reconcomplete and PlatoonExists(aiBrain,self) do
 
 				curPos = GetPlatoonPosition(self) or false
 
@@ -1334,7 +1334,7 @@ function AirScoutingAI( self, aiBrain )
                         end
                     end
                     
-                    if PlatoonExists(aiBrain,self) and not reconcomplete then
+                    if not reconcomplete and PlatoonExists(aiBrain,self) then
                     
                         --LOG("*AI DEBUG "..aiBrain.Nickname.." AirScoutAI "..self.BuilderName.." "..self.BuilderInstance.." at "..distance.." to targetArea" )
 
@@ -1590,7 +1590,7 @@ function LandScoutingAI( self, aiBrain )
         end
 
 		-- use transport if required
-        if PlatoonExists(aiBrain,self) and targetArea then
+        if targetArea and PlatoonExists(aiBrain,self) then
             
 			usedTransports = false
 
@@ -1658,7 +1658,7 @@ function LandScoutingAI( self, aiBrain )
             cyclecount = 0
 
 			-- loop here while we travel to the target			
-            while PlatoonExists(aiBrain,self) and targetArea and not reconcomplete do
+            while targetArea and not reconcomplete and PlatoonExists(aiBrain,self) do
 			
 				curPos = GetPlatoonPosition(self) or false
 				
@@ -1732,7 +1732,7 @@ function LandScoutingAI( self, aiBrain )
             end	
 
 			-- setup the patrol and abandon the platoon
-			if PlatoonExists(aiBrain, self) and not scout.Dead then
+			if not scout.Dead and PlatoonExists(aiBrain, self) then
 				
 				if not targetArea then
 					targetArea = GetPlatoonPosition(self) or false
@@ -2064,7 +2064,7 @@ function NavalScoutingAI( self, aiBrain )
 
         end
 
-        while PlatoonExists(aiBrain,self) and targetArea and not reconcomplete do
+        while targetArea and not reconcomplete and PlatoonExists(aiBrain,self) do
 
 			curPos = GetPlatoonPosition(self) or false
 
@@ -3235,7 +3235,7 @@ function AirForceAILOUD( self, aiBrain )
         attackercount = LOUDGETN(attackers)
 
         --- this block will look for targets if there are any available 'Unassigned' units in the platoon
-        if PlatoonExists(aiBrain, self) and attackercount > 0 then
+        if attackercount > 0 and PlatoonExists(aiBrain, self) then
 
             mythreat = LOUDMAX( 5, CalculatePlatoonThreat( self, 'Air', UNITCHECK))
 
@@ -3271,7 +3271,7 @@ function AirForceAILOUD( self, aiBrain )
                 IssueGuard( attackers, loiterposition)
  
                 --- while travelling to the loiter
-                while PlatoonExists(aiBrain, self) and platPos and (not self.UnderAttack) and VDist3( loiterposition, platPos ) > searchrange do
+                while platPos and (not self.UnderAttack) and PlatoonExists(aiBrain, self) and VDist3( loiterposition, platPos ) > searchrange do
                   
                     if count > 1 then
                         --- this permits distressresponse and merging to take place
@@ -3418,7 +3418,7 @@ function AirForceAILOUD( self, aiBrain )
 
                 end
 
-                if PlatoonExists(aiBrain, self) and target and not target.Dead then
+                if target and not target.Dead and PlatoonExists(aiBrain, self) then
                  
                     attackcount = 1
 
@@ -3943,7 +3943,7 @@ function AirForceAI_Bomber_LOUD( self, aiBrain )
         attackercount = LOUDGETN(attackers)
 
         --- this block will look for targets if there are any available 'Unassigned' units in the platoon
-        if PlatoonExists(aiBrain, self) and attackercount > 0 then
+        if attackercount > 0 and PlatoonExists(aiBrain, self) then
 
             mythreat = CalculatePlatoonThreat( self, 'Surface', ALLUNITS) * 1   -- use full value of surface threat
             mythreat = mythreat + CalculatePlatoonThreat( self, 'Air', ALLUNITS)   -- plus any air threat
@@ -3989,7 +3989,7 @@ function AirForceAI_Bomber_LOUD( self, aiBrain )
                 end
   
                 --- while travelling to the loiter
-                while PlatoonExists(aiBrain, self) and platPos and (not self.UnderAttack) and VDist3( loiterposition, platPos ) > searchrange do
+                while platPos and (not self.UnderAttack) and PlatoonExists(aiBrain, self) and VDist3( loiterposition, platPos ) > searchrange do
                   
                     if count > 1 then
                         --- this permits distressresponse and merging to take place
@@ -4160,7 +4160,7 @@ function AirForceAI_Bomber_LOUD( self, aiBrain )
 
                 end
 
-                if PlatoonExists(aiBrain, self) and target and not target.Dead then
+                if target and not target.Dead and PlatoonExists(aiBrain, self) then
                  
                     attackcount = 1
 
@@ -4725,7 +4725,7 @@ function AirForceAI_Torpedo_LOUD( self, aiBrain )
         attackercount = LOUDGETN(attackers)
 
         --- this block will look for targets if there are any available 'Unassigned' units in the platoon
-        if PlatoonExists(aiBrain, self) and attackercount > 0 then
+        if attackercount > 0 and PlatoonExists(aiBrain, self) then
 
             mythreat = CalculatePlatoonThreat( self, 'Surface', ALLUNITS) * 1   -- use full value of surface threat if any
             mythreat = mythreat + CalculatePlatoonThreat( self, 'Sub', ALLUNITS)   -- plus any sub threat
@@ -4770,7 +4770,7 @@ function AirForceAI_Torpedo_LOUD( self, aiBrain )
                 end
   
                 --- while travelling to the loiter
-                while PlatoonExists(aiBrain, self) and platPos and (not self.UnderAttack) and VDist3( loiterposition, platPos ) > searchrange do
+                while platPos and (not self.UnderAttack) and PlatoonExists(aiBrain, self) and VDist3( loiterposition, platPos ) > searchrange do
                   
                     if count > 1 then
                         --- this permits distressresponse and merging to take place
@@ -4941,7 +4941,7 @@ function AirForceAI_Torpedo_LOUD( self, aiBrain )
 
                 end
 
-                if PlatoonExists(aiBrain, self) and target and not target.Dead then
+                if target and not target.Dead and PlatoonExists(aiBrain, self) then
                  
                     attackcount = 1
 
@@ -5534,7 +5534,7 @@ function AirForceAI_Gunship_LOUD( self, aiBrain )
                         self.MoveThread = self:ForkThread( self.MovePlatoon, newpath, 'AttackFormation', false, strikerange * .4)
 
                         -- wait for the movement orders to execute --
-                        while PlatoonExists(aiBrain, self) and self.MoveThread and not target.Dead do
+                        while self.MoveThread and not target.Dead and PlatoonExists(aiBrain, self) do
                         
                             WaitTicks(1)
 
@@ -5559,7 +5559,7 @@ function AirForceAI_Gunship_LOUD( self, aiBrain )
 					target = false
                 end
 
-                if PlatoonExists(aiBrain, self) and target and not target.Dead then
+                if target and not target.Dead and PlatoonExists(aiBrain, self) then
                 
                     -- we assign 30% of the units to attack shields first
                     -- then another 20% of the units to attack AA first
@@ -6188,7 +6188,7 @@ function NavalForceAILOUD( self, aiBrain )
         end
 
 		-- if we're moving - watch progress towards destination
-		if PlatoonExists( aiBrain, self ) and self.MoveThread then
+		if self.MoveThread and PlatoonExists( aiBrain, self ) then
 
 			-- if we're not moving  --
 			if (not self.WaypointCallback) then
@@ -6392,7 +6392,7 @@ function NavalForceAILOUD( self, aiBrain )
 		end
 		
 		-- if there is a mergelimit (we allow merging platoons) and we're not underway --
-        if PlatoonExists( aiBrain, self ) and MergeLimit and (not self.MoveThread) then
+        if MergeLimit and (not self.MoveThread) and PlatoonExists( aiBrain, self ) then
 
             if ScenarioInfo.NavalForceDialog then
                 LOG("*AI DEBUG "..aiBrain.Nickname.." NFAI "..self.BuilderName.." "..self.BuilderInstance.." checking for merge " )
@@ -6841,7 +6841,7 @@ function NavalBombardAILOUD( self, aiBrain )
 
 			-- we should have a path to a bombardment position at this point --
 			-- so issue movement orders --
-			if PlatoonExists( aiBrain, self ) and (destination and destinationpath) then
+			if (destination and destinationpath) and PlatoonExists( aiBrain, self ) then
 			
 				self:Stop()
 			
@@ -6925,7 +6925,7 @@ function NavalBombardAILOUD( self, aiBrain )
 
 			mythreat = CalculatePlatoonThreat( self, 'Overall', ALLUNITS)
 
-			if PlatoonExists( aiBrain, self) and mythreat <= (OriginalThreat * .40) then
+			if mythreat <= (OriginalThreat * .40) and PlatoonExists( aiBrain, self) then
 			
 				if self.MergeIntoNearbyPlatoons( self, aiBrain, 'BombardForceAI', 100, false) then
 
@@ -6972,7 +6972,7 @@ function NavalBombardAILOUD( self, aiBrain )
 		end
 		
 		-- if there is a mergelimit (we allow merging platoons)
-        if PlatoonExists( aiBrain, self) and MergeLimit then
+        if MergeLimit and PlatoonExists( aiBrain, self) then
 		
 			-- if weak try and join nearby platoon --
 			if mythreat <= (OriginalThreat * .40) then
@@ -7288,7 +7288,7 @@ end
 -- this will fire up the FatBoyThread 
 function FatBoyAI( unit, aiBrain )
 
-	if (not unit.Dead) and LOUDENTITY( categories.uel0401, unit ) and not unit.FatBoyThread then
+	if (not unit.Dead) and not unit.FatBoyThread and LOUDENTITY( categories.uel0401, unit ) then
 	
 		LOG("*AI DEBUG FatBoy Initialization starting")
 		
@@ -7314,7 +7314,7 @@ function FatBoyThread( fatboy, aiBrain )
 	-- I provide it in code here but it could be part of the FATBOY blueprint in the AI section
 	local untlist = {'uel0303', 'uel0307', 'uel0304', 'xel0305', 'xel0306', 'delk002', }
 	
-	while fatboy and (not fatboy.dead) do
+	while fatboy and (not fatboy.Dead) do
 
 		-- while fatboy is NOT in the Army Pool and there is some unit cap available --
 		if (not fatboy.PlatoonHandle == pool) and (aiBrain.IgnoreArmyCaps or ( (GetArmyUnitCostTotal(aiBrain.ArmyIndex) / GetArmyUnitCap(aiBrain.ArmyIndex)) < .95) ) then
@@ -7384,11 +7384,11 @@ function CarrierThread ( carrier, aiBrain )
 	
 		carrier.RTB = false
 	
-		while (not carrier.dead) and (not carrier.RTB) do
+		while (not carrier.Dead) and (not carrier.RTB) do
 		
 			WaitTicks(40)
 
-			if (not carrier.Dead) and (carrier:GetHealthPercent() < .6) and not carrier.RTB then
+			if (not carrier.Dead) and not carrier.RTB and (carrier:GetHealthPercent() < .6) then
 			
 				LOG("*AI DEBUG "..aiBrain.Nickname.." CARRIER issued RTB ")
 				
@@ -7662,7 +7662,7 @@ function AtlantisCarrierThread ( carrier, aiBrain )
 	
 			WaitTicks(40)
 
-			if (not carrier.Dead) and (carrier:GetHealthPercent() < .6) and not carrier.RTB then
+			if (not carrier.Dead) and not carrier.RTB and (carrier:GetHealthPercent() < .6) then
 			
 				-- pull the carrier out of its platoon and RTB it
 				local workplatoon = MakePlatoon( aiBrain,'AtlantisRTB', 'none')
@@ -7832,7 +7832,7 @@ function CzarCarrierThread ( carrier, aiBrain )
 		
 			WaitTicks(40)
 
-			if (not carrier.Dead) and (carrier:GetHealthPercent() < .6) and not carrier.RTB then
+			if (not carrier.Dead) and not carrier.RTB and (carrier:GetHealthPercent() < .6) then
 			
 				-- pull the Czar out of its platoon and RTB it
 				local workplatoon = MakePlatoon( aiBrain,'CzarRTB', 'none')
@@ -8128,7 +8128,7 @@ function BroadcastPlatoonPlan ( platoon, aiBrain )
 	local armyindex = aiBrain.ArmyIndex
 	local units
     
-    while PlatoonExists( aiBrain, platoon ) and DisplayPlatoonPlans do
+    while DisplayPlatoonPlans and PlatoonExists( aiBrain, platoon ) do
     
 		if GetFocusArmy() == armyindex or GetFocusArmy() == -1 then
 		
@@ -8244,7 +8244,7 @@ function SCUSelfEnhanceThread ( unit, faction, aiBrain )
 		end
 
         -- if unit is idle and not currently in a platoon
-        if IsIdleState(unit) and ( (not unit.PlatoonHandle) or unit.PlatoonHandle == ArmyPool) and not HasEnhancement( unit, CurrentEnhancement ) then
+        if ( (not unit.PlatoonHandle) or unit.PlatoonHandle == ArmyPool) and IsIdleState(unit) and not HasEnhancement( unit, CurrentEnhancement ) then
         
             unit.AssigningTask = true
 		
@@ -8485,7 +8485,7 @@ function FactorySelfEnhanceThread ( unit, faction, aiBrain, manager )
 							WaitTicks(11)
 						until unit.Dead or IsUnitState(unit,'Enhancing')
 					
-						if IsUnitState(unit,'Enhancing') and not unit.Dead then
+						if not unit.Dead and IsUnitState(unit,'Enhancing') then
 						
                             if DisplayFactoryBuilds then
                                 unit:SetCustomName(repr(CurrentEnhancement))
@@ -8506,7 +8506,7 @@ function FactorySelfEnhanceThread ( unit, faction, aiBrain, manager )
 							end
 						end
               
-						if HasEnhancement( unit, CurrentEnhancement) and not unit.Dead then
+						if not unit.Dead and HasEnhancement( unit, CurrentEnhancement) then
 							
 							if FactoryEnhanceDialog then
 								LOG( body.." completed "..repr(CurrentEnhancement).." on tick "..GetGameTick() )
@@ -9446,7 +9446,7 @@ function FindLandExperimentalTargetLOUD( self, aiBrain )
 	for _, base in enemyBases do
 	
 		-- check if position is on the water - skip 
-		if LocationInWaterCheck(base.Position) and self.MovementLayer != 'Air' then
+		if self.MovementLayer != 'Air' and LocationInWaterCheck(base.Position) then
 			continue
 		end
 	
@@ -9925,7 +9925,7 @@ function BehemothBehavior(self)
 
 		for _, Target in targetlist do
 	
-			if LocationInWaterCheck(Target.Position) and self.MovementLayer != 'Air' then
+			if self.MovementLayer != 'Air' and LocationInWaterCheck(Target.Position) then
 				continue # skip water targets
 			end
 

@@ -336,7 +336,7 @@ function CreateUI(isReplay)
 						end
 						
 						-- if this is a new audio cue --
-						if GetOption('vo_'..Text) != false and last_vo != vo.Cue then
+						if last_vo != vo.Cue and GetOption('vo_'..Text) != false then
 						
 							PlayVoice(Sound{Bank = vo.Bank, Cue = vo.Cue}, true)
 
@@ -1113,7 +1113,7 @@ function InitAutoSaveGame()
         KillThread(autoSaveGameThread)
     end
 
-    if IsQuickSaveAvailable() and autoSaveGameIntervalInMinutes > 0 then
+    if autoSaveGameIntervalInMinutes > 0 and IsQuickSaveAvailable() then
         autoSaveGameThread = ForkThread(
             function()
                 LOG ("AutoSaveGame started with interval of " .. autoSaveGameIntervalInMinutes .. " minute(s)")
