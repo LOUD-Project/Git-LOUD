@@ -6524,6 +6524,7 @@ end
 -- The purpose of this is to create a series of points (Stagepoints) that the AI will attempt
 -- to seize control of - on his way to GOAL
 function CreateAttackPlan( self, enemyPosition )
+    local testdistance
 
     local GetSurfaceHeight = GetSurfaceHeight
     local GetTerrainHeight = GetTerrainHeight
