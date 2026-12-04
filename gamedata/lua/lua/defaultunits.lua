@@ -1191,7 +1191,7 @@ MobileUnit = Class(Unit) {
                         ForkTo ( delaythreat, brain, position, bp.SubThreatLevel, 'AntiSub' )
                     end
                     
-                    if bp.SurfactThreatLevel > 0 then
+                    if bp.SurfaceThreatLevel > 0 then
                         ForkTo ( delaythreat, brain, position, bp.SurfaceThreatLevel, 'AntiSurface' )
                     end
 
