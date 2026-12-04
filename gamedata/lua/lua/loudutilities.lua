@@ -631,19 +631,28 @@ function GetEnemyUnitsInRect( aiBrain, x1, z1, x2, z2 )
 		local counter = 0
 		
         local IsEnemy = IsEnemy
-		
+
+        -- IsEnemy only depends on the army of the unit - remember the answer for the last army seen,
+        -- most units in a rectangle come in runs of the same army
+        local lastArmy, lastEnemy
+
         for _,v in units do
-		
+
             if (not v.Dead) and v.ArmyIndex then
 
-                if IsEnemy( v.ArmyIndex, ArmyIndex) then
+                if v.ArmyIndex ~= lastArmy then
+                    lastArmy = v.ArmyIndex
+                    lastEnemy = IsEnemy( lastArmy, ArmyIndex)
+                end
+
+                if lastEnemy then
                     counter = counter + 1
                     enemyunits[counter] =  v
                 end
 
             end
 
-        end 
+        end
 		
         if counter > 0 then
             return enemyunits, counter
