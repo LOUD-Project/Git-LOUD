@@ -2510,7 +2510,14 @@ Unit = Class(UnitMethods) {
     OnSatelliteCapacityChange = function(self, deathcheck)
         -- Gather data
         local AIBrain = self:GetAIBrain()  -- (entityCategory, needToBeIdle, requireBuilt)
-        local uplinks = AIBrain:GetListOfUnits(categories.SATELLITEUPLINK, false, true)
+        local uplinks = {}
+
+        -- GetListOfUnits ignores its 'requireBuilt' argument - an uplink still being built gives no capacity yet
+        for _, u in AIBrain:GetListOfUnits(categories.SATELLITEUPLINK, false, true) do
+            if not u.Dead and u:GetFractionComplete() == 1 then
+                table.insert(uplinks, u)
+            end
+        end
         local satellites = AIBrain:GetListOfUnits(categories.SATELLITEWITHNOPARENTALSUPERVISION, false, false) --requireBuilt true here makes it easy to exceed the cap
 
         -- Remove self from list if death check

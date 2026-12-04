@@ -2664,8 +2664,16 @@ function TeleportLocationBlocked( self, targetPos )
 	
 		if not IsAlly( aiBrain.ArmyIndex, brain.ArmyIndex ) and aiBrain.Armyindex != brain.ArmyIndex then
 		
-			unitList = GetListOfUnits( brain, categories.ANTITELEPORT, false, true)
-			
+			-- GetListOfUnits ignores its 'requireBuilt' argument - only finished anti-teleport units block
+			unitList = {}
+
+			for _, u in GetListOfUnits( brain, categories.ANTITELEPORT, false, true) do
+
+				if not u.Dead and u:GetFractionComplete() == 1 then
+					LOUDINSERT( unitList, u )
+				end
+			end
+
             if CheckBlockingAntiTeleport( self:GetPosition(), targetPos ) then
                 return true
 			end

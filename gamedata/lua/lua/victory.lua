@@ -65,9 +65,19 @@ function CheckVictory(ScenarioInfo)
 		
             if not ArmyIsOutOfGame( brain.ArmyIndex ) and not ArmyIsCivilian( brain.ArmyIndex ) then
 			
-				local validunits = GetListOfUnits( brain, categoryCheck, false )
-				
-                if not validunits[1] then
+				-- GetListOfUnits ignores its 'requireBuilt' argument and also returns units still being built -
+				-- only a finished unit keeps the army in the game
+				local hasvalidunit = false
+
+				for _, u in GetListOfUnits( brain, categoryCheck, false ) do
+
+					if not u.Dead and u:GetFractionComplete() == 1 then
+						hasvalidunit = true
+						break
+					end
+				end
+
+                if not hasvalidunit then
 
 					-- kill all units
 					local killacu = brain:GetListOfUnits(categories.ALLUNITS, false)

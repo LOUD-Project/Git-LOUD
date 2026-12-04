@@ -131,7 +131,12 @@ function RemoteViewing(SuperClass)
 				for i, unit in unitList do
 
 					--	if it's an ally, then we skip.
-					if not IsEnemy(self.Army, unit.Army) then 
+					if not IsEnemy(self.Army, unit.Army) then
+						continue
+					end
+
+					-- GetListOfUnits ignores its 'requireBuilt' argument - an anti-teleport unit still being built does not block yet
+					if unit.Dead or unit:GetFractionComplete() < 1 then
 						continue
 					end
 				
