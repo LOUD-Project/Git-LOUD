@@ -5196,14 +5196,15 @@ function ParseIntelThread( aiBrain )
                                 LOG( dialog.." "..ThreatTypeName.." gets IMAP threat from "..repr(newPos).." of "..newthreat.." using "..Rings.." rings on tick "..GetGameTick() )
                             end
 
-                            -- total up the ring values just to verify that total matches 
-                            for _,v in GetThreatsAroundPosition( aiBrain, newPos, Rings, true, ThreatTypeName) do
-                                oldthreat = oldthreat + v[3]
-                            end
-                            
-                            oldthreat = LOUDFLOOR(oldthreat)
-                            
+                            -- total up the ring values just to verify that total matches - only read by the dialog below
                             if IntelDialog then
+
+                                for _,v in GetThreatsAroundPosition( aiBrain, newPos, Rings, true, ThreatTypeName) do
+                                    oldthreat = oldthreat + v[3]
+                                end
+
+                                oldthreat = LOUDFLOOR(oldthreat)
+
                                 if newthreat != oldthreat then
                                     WARN( dialog.." "..ThreatTypeName.." IMAP threat of "..newthreat.." modifier "..repr(ThresholdMult).." using "..Rings.." rings NO MATCH old is "..repr(oldthreat).." there are "..counter.." units involved")
                                 end
@@ -5230,10 +5231,13 @@ function ParseIntelThread( aiBrain )
                             end
 
                             -- NOTE: This command will only get those units that are detected --
-                            units = GetUnitsAroundPoint( aiBrain, threatcategories, newPos, unitgetrange, 'Enemy')
-						
+                            -- (only needed after tick 5400 - before that its result was never used)
+                            if GetGameTick() > 5400 then
+                                units = GetUnitsAroundPoint( aiBrain, threatcategories, newPos, unitgetrange, 'Enemy')
+                            end
+
                             -- and if we don't see anything - reduce it by 20%
-                            if (not units[1]) and GetGameTick() > 5400 then
+                            if GetGameTick() > 5400 and (not units[1]) then
                             
                                 if IntelDialog then
                                     LOG( dialog.." "..ThreatTypeName.." shows "..threatreport.." but I SEE no units - assigning 20% reduction")
