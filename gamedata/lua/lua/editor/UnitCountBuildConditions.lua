@@ -1094,15 +1094,44 @@ function MassExtractorInRangeHasLessThanStorage(aiBrain, locationType, mindistan
 	return false
 end
 
+-- the same units as GetOwnUnitsAroundPoint( aiBrain, category, pos, radius ), in the same order (entity id),
+-- taken from the army list instead of an area query over the whole radius (the area query costs about 0.4 ms)
+local function OwnFinishedUnitsInRadius( aiBrain, category, pos, radius )
+
+    local VDist2Sq = VDist2Sq
+
+    local list = {}
+    local counter = 0
+    local rr = radius * radius
+    local p
+
+    for _,v in GetListOfUnits( aiBrain, category, false ) do
+
+        -- like the area query: not dead, not already destroyed (still in the army list until the end of the tick)
+        if not v.Dead and not v:BeenDestroyed() and v:GetFractionComplete() == 1 then
+
+            p = v.CachePosition
+
+            -- the area query only takes units closer than the radius
+            if VDist2Sq( pos[1],pos[3], p[1],p[3] ) < rr then
+                counter = counter + 1
+                list[counter] = v
+            end
+        end
+    end
+
+    return list
+end
+
 function MassExtractorInRangeHasLessThanEnergy(aiBrain, locationType, mindistance, maxdistance, energyunits, startX, startZ)
 
     local pos = aiBrain.BuilderManagers[ locationType ].Position
     local VDist2Sq = VDist2Sq
-    
+
     local mexposition, distance, STORS
-	
+
 	-- get your own extractors around the point
-	local Mexs = GetOwnUnitsAroundPoint(aiBrain, ALLEXTRACTORS, pos, maxdistance)
+	local Mexs = OwnFinishedUnitsInRadius(aiBrain, ALLEXTRACTORS, pos, maxdistance)
 	
 	for k,v in Mexs do
     
@@ -1136,10 +1165,10 @@ function MassExtractorInRangeHasLessThanDefense(aiBrain, locationType, mindistan
     local mexposition, distance, threat
 	
 	-- get your own extractors around the point
-	for k,v in GetOwnUnitsAroundPoint(aiBrain, EXTRACTORS, pos, maxdistance) do
-	
+	for k,v in OwnFinishedUnitsInRadius(aiBrain, EXTRACTORS, pos, maxdistance) do
+
 		mexposition = v.CachePosition
-        
+
 		distance = VDist3( pos, mexposition )
         threat = 0
 		
