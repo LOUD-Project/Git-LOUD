@@ -1663,7 +1663,7 @@ function SetAvailableOrdersMod(availableOrders, availableToggles, newSelection)
     local commonsub = common - sub
 
     ---------------------------------------------------------------------------------------
-    TotalSlots = (numValidOrders + TotalSlotsNeeded + commonsub)
+    local TotalSlots = (numValidOrders + TotalSlotsNeeded + commonsub)
 
     --LOG('numValidOrders ' .. repr(numValidOrders))
     --LOG('commonsub ' .. repr(commonsub))

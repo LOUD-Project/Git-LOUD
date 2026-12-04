@@ -139,7 +139,7 @@ function Sort(cache, count, field)
     end
 
     -- numbers are ordered different
-    reverse = type(cache[1][field]) == "number"
+    local reverse = type(cache[1][field]) == "number"
 
     -- insertion sort
     if reverse then 

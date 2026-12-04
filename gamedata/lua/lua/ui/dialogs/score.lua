@@ -265,7 +265,7 @@ function CreateSkirmishScreen(victory, showCampaign, operationVictoryTable)
         self:SetNeedsFrameUpdate(false)
     end
     
-    movieBG = Movie(dialog, '/movies/menu_background.sfd')
+    local movieBG = Movie(dialog, '/movies/menu_background.sfd')
     
     local bg = Bitmap(movieBG, UIUtil.UIFile('/scx_menu/score-victory-defeat/panel_bmp.dds'))
     LayoutHelpers.AtCenterIn(bg, GetFrame(0))

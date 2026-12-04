@@ -1127,6 +1127,7 @@ Platoon = Class(PlatoonMethods) {
 		
 		-- this function will return a 3D position and a named marker
 		local GetClosestSafePathNodeInRadiusByLayerLOUD = function( location, seeksafest, goalseek, threatmodifier, blockingcheck )
+            local closestmark
 
             -- the marker list is the master list of all movement markers of the Platoons current layer (Land, Amphib, Air, Water)
 			if markerlist[1] and location then
@@ -1499,6 +1500,7 @@ Platoon = Class(PlatoonMethods) {
 	
 	-- Finds a base to return to & disband
 	ReturnToBaseAI = function( self, aiBrain )
+        local returnpool
 
         local EngineerDialog    = ScenarioInfo.EngineerDialog    
         local NameEngineers     = ScenarioInfo.NameEngineers
@@ -2264,6 +2266,7 @@ Platoon = Class(PlatoonMethods) {
 	end,
 	
 	ArtilleryAI = function( self, aiBrain )
+        local distressType
     
         local GetPlatoonPosition    = GetPlatoonPosition
         local GetPlatoonUnits       = GetPlatoonUnits
@@ -3905,91 +3908,92 @@ Platoon = Class(PlatoonMethods) {
             
             -- marker is false when no path was found (or the move thread did not start)
             if platLoc and marker then
-                distance = VDist3( platLoc, marker )
+                local distance = VDist3( platLoc, marker )
                 oldPlatPos = LOUDCOPY(platLoc)
+
+				-- TRAVEL TO THE MARKER POINT -- Check exit parameters along the way
+                -- marker, distance and guardtime are plain values - the engine call PlatoonExists comes last
+                while marker and distance > UntRadius and guardtime < guardTimer and PlatoonExists(aiBrain,self) do
+
+                    if platLoc then
+
+                        -- is mission timer expired --
+                        if marker and (LOUDTIME() - CreationTime ) > MissionTimer then
+                            guardtime = guardTimer
+                            marker = false
+                            break
+                        end
+  			
+						if marker and StrCat and StrTrigger then
+				
+							if self:GuardPointStructureCheck( aiBrain, marker, StrCat, StrRadius, PFaction, StrMin, StrMax) then
+						
+								marker = false
+								break
+							end
+						end
+				
+						if marker and UntCat and UntTrigger then
+				
+							if self:GuardPointUnitCheck( aiBrain, marker, UntCat, UntRadius, PFaction, UntMin, UntMax) then
+						
+								marker = false
+								break
+							end
+						end
+
+                        if marker and UnitToGuard and (UnitToGuard.Dead or not PlatoonExists(aiBrain,PlatoonToGuard)) then
+                    
+                            LOG("*AI DEBUG "..aiBrain.Nickname.." "..self.BuilderName.." Unit/Platoon ToGuard is dead")
+                        
+                            PlatoonToGuard = false
+                            UnitToGuard = false
+                            marker = false
+                            break
+                        end
+				
+						if marker and self:CheckForStuckPlatoon( platLoc, oldPlatPos ) then
+				
+							StuckCount = StuckCount + 1
+					
+							-- if stuck count > 4 (about 32 seconds) then process out the stuck units
+							if marker and StuckCount > 3 then
+					
+								if self:ProcessStuckPlatoon( marker ) then
+							
+									StuckCount = 0
+								else
+						
+									marker = false
+                                    guardtime = guardTimer
+									break
+								end
+							end	
+						else
+					
+                            oldPlatPos = LOUDCOPY(platLoc)
+							StuckCount = 0
+						end
+
+                    end
+              
+                    if marker and guardtime < guardTimer then
+
+                        WaitTicks(32)
+                    
+                        platLoc = GetPlatoonPosition(self) or false
+
+                        if platLoc then
+                            distance = VDist3( platLoc, marker )
+                        else
+                            marker = false
+                        end
+                    end
+                
+				end
             else
                 marker = false
             end
-
-			-- TRAVEL TO THE MARKER POINT -- Check exit parameters along the way
-			while PlatoonExists(aiBrain,self) and marker and distance > UntRadius and guardtime < guardTimer do
-
-                if platLoc then
-
-                    -- is mission timer expired --
-                    if marker and (LOUDTIME() - CreationTime ) > MissionTimer then
-                        guardtime = guardTimer
-                        marker = false
-                        break
-                    end
-  			
-					if marker and StrCat and StrTrigger then
-				
-						if self:GuardPointStructureCheck( aiBrain, marker, StrCat, StrRadius, PFaction, StrMin, StrMax) then
-						
-							marker = false
-							break
-						end
-					end
-				
-					if marker and UntCat and UntTrigger then
-				
-						if self:GuardPointUnitCheck( aiBrain, marker, UntCat, UntRadius, PFaction, UntMin, UntMax) then
-						
-							marker = false
-							break
-						end
-					end
-
-                    if marker and UnitToGuard and (UnitToGuard.Dead or not PlatoonExists(aiBrain,PlatoonToGuard)) then
-                    
-                        LOG("*AI DEBUG "..aiBrain.Nickname.." "..self.BuilderName.." Unit/Platoon ToGuard is dead")
-                        
-                        PlatoonToGuard = false
-                        UnitToGuard = false
-                        marker = false
-                        break
-                    end
-				
-					if marker and self:CheckForStuckPlatoon( platLoc, oldPlatPos ) then
-				
-						StuckCount = StuckCount + 1
-					
-						-- if stuck count > 4 (about 32 seconds) then process out the stuck units
-						if marker and StuckCount > 3 then
-					
-							if self:ProcessStuckPlatoon( marker ) then
-							
-								StuckCount = 0
-							else
-						
-								marker = false
-                                guardtime = guardTimer
-								break
-							end
-						end	
-					else
-					
-                        oldPlatPos = LOUDCOPY(platLoc)
-						StuckCount = 0
-					end
-
-                end
-              
-                if marker and guardtime < guardTimer then
-
-                    WaitTicks(32)
-                    
-                    platLoc = GetPlatoonPosition(self) or false
-
-                    if platLoc then
-                        distance = VDist3( platLoc, marker )
-                    else
-                        marker = false
-                    end
-                end
-                
-			end
 		
 			-- If Exit parameters have been met -- bypass guard cycle --
 			if guardtime >= guardTimer then
@@ -6183,6 +6187,7 @@ Platoon = Class(PlatoonMethods) {
 	-- Once a platoon responds it cannot raise an ALERT of it's 
 	-- own for 10 seconds
     DistressResponseAI = function( self, aiBrain )
+        local distressPlatoon, inWater, movelocation
         
         local DistressResponseDialog = ScenarioInfo.DistressResponseDialog or false
         local dialog = "*AI DEBUG "..aiBrain.Nickname.." PCAI DR "..self.BuilderName.." "..repr(self.BuilderInstance).." "
@@ -7092,86 +7097,68 @@ Platoon = Class(PlatoonMethods) {
         local timeAlive = 0
 		local stuckCount = 0
 
-        local closest, closeDist, energycount, ents, entType, masscount, num, oldClosest, reclaimables, recPos,  rectable, recType, tempdist, unitPos
-		
+        local closest, closeDist, ents, entType, isEnergy, isMass, oldClosest, recPos, rectable, tempdist, unitPos
+
+        -- only these two reclaim types are searched (any other ReclaimType finds nothing and returns to base, as before)
+        local wantMass = reclaimtype == 'Mass'
+        local wantEnergy = reclaimtype == 'Energy'
+
 		if not aiBrain.BadReclaimables then
 			aiBrain.BadReclaimables = {}
 		end
-        
+
 		local eng = GetPlatoonUnits(self)[1]
-		
+
         while PlatoonExists(aiBrain,self) do
-		
+
 			-- this gives us all the reclaimables in a rectangle
             ents = AIGetReclaimablesAroundLocation( aiBrain, self.BuilderLocation, reclaimrange )
-			
+
             if not ents[1] then
                 return self:SetAIPlan('ReturnToBaseAI',aiBrain)
             end
-			
-			reclaimables = { Mass = {}, Energy = {} }
 
+            -- one pass over the reclaimables, in their original order - checks if anything is reclaimable at all and
+            -- finds the closest one of the wanted type (same result as building the Mass and Energy lists first)
 			rectable = false
 
-			masscount = 0
-			energycount = 0
-			
-            for _,v in ents do
-			
-				if not aiBrain.BadReclaimables[v] then
-			
-					if v.MassReclaim and v.MassReclaim > 0 then
-
-						masscount = masscount + 1					
-						reclaimables.Mass[masscount] = v
-                        
-						rectable = true
-					end
-					
-					if v.EnergyReclaim and v.EnergyReclaim > 0 then
-
-						energycount = energycount + 1					
-						reclaimables.Energy[energycount] = v
-                        
-						rectable = true
-					end
-				end
-				
-            end
-            
-			if not rectable then
-				return self:SetAIPlan('ReturnToBaseAI',aiBrain)
-			end
-			
             unitPos = GetPlatoonPosition(self)
-            recPos = nil
-            
+
             closest = false
 
-			for num, recType in reclaimables do
-            
-				if num == reclaimtype then
-                
-					for _,v in recType do
-                    
-						recPos = v:GetCachePosition()
-					
-						if recPos and unitPos then
-                        
-							tempDist = VDist2Sq( unitPos[1],unitPos[3], recPos[1],recPos[3] )
-						
-							if ( ( not closest or tempDist < closeDist ) and ( not oldClosest or closest != oldClosest ) ) then
-								closest = v
-								entType = num
-								closeDist = tempDist
-							end
-						end
-					end
+            for _,v in ents do
+
+				if not aiBrain.BadReclaimables[v] then
+
+                    isMass = v.MassReclaim and v.MassReclaim > 0
+                    isEnergy = v.EnergyReclaim and v.EnergyReclaim > 0
+
+                    if isMass or isEnergy then
+
+                        rectable = true
+
+                        if (wantMass and isMass) or (wantEnergy and isEnergy) then
+
+                            recPos = v:GetCachePosition()
+
+                            if recPos and unitPos then
+
+                                tempdist = VDist2Sq( unitPos[1],unitPos[3], recPos[1],recPos[3] )
+
+                                if ( ( not closest or tempdist < closeDist ) and ( not oldClosest or closest != oldClosest ) ) then
+                                    closest = v
+                                    entType = reclaimtype
+                                    closeDist = tempdist
+                                end
+                            end
+                        end
+                    end
 				end
-				
-                if closest then
-                    break
-				end
+
+            end
+
+			if not rectable then
+				return self:SetAIPlan('ReturnToBaseAI',aiBrain)
 			end
 			
 			if timeAlive >= reclaimtime then
@@ -8985,6 +8972,7 @@ Platoon = Class(PlatoonMethods) {
 	-- Build a path to the target and if necessary, request transports
 	-- If the threat of the platoon drops too low, it will try to Return To Base
     LandForceAILOUD = function( self, aiBrain )
+        local targetdistancefactor
     
         local LandForceAIDialog = ScenarioInfo.LandForceDialog or false
         local dialog = "*AI DEBUG "..aiBrain.Nickname.." LandForceAI "..repr(self.BuilderName).." "..repr(self.BuilderInstance)
@@ -9509,6 +9497,7 @@ Platoon = Class(PlatoonMethods) {
     -- a safe path (if available) to get there.  If the threat of the platoon
     -- drops too low, it will try and Return To Base and disband
     AmphibForceAILOUD = function( self, aiBrain )
+        local mystrength
 
         local AmphibForceAIDialog = ScenarioInfo.AmphibForceDialog or false
         

@@ -53,6 +53,7 @@ function EXUpgradeIconPathCondensor(EXUIconID)
 end
 
 function EXBuildIconReferenceTables()
+    local EXAltIcon, EXAltUpgrade, EXIconPath, EXUIconPath
 
     for id, mod in __active_mods do
     
@@ -201,6 +202,7 @@ function EXUpgradeIconTableScan(unitID)
 end
 
 function EXBlueprintScanner()
+	local EXBT, EXEnergyCost, EXHealth, EXMassCost, EXOmni, EXRadar, EXRegen, EXShieldHealth, EXShieldRegen, EXSonar, EXunitFaction, EXunitID, EXunitName, EXunitType, EXVision
 
 	for k, v in __blueprints do
 	

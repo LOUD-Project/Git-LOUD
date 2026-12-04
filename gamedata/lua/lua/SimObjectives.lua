@@ -1741,11 +1741,11 @@ function UpdateObjective(Title, UpdateField, NewData, objTag, IsLoading, InTime)
 end
 
 function GetCompareFunc( op )
-    function gt(a,b) return a > b end
-    function lt(a,b) return a < b end
-    function gte(a,b) return a >= b end
-    function lte(a,b) return a <= b end
-    function eq(a,b) return a == b end
+    local function gt(a,b) return a > b end
+    local function lt(a,b) return a < b end
+    local function gte(a,b) return a >= b end
+    local function lte(a,b) return a <= b end
+    local function eq(a,b) return a == b end
 
     if op == '<=' then return lte end
     if op == '>=' then return gte end

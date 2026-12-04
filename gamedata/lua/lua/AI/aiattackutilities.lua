@@ -400,6 +400,7 @@ function FindPointMeetsConditions( self, aiBrain, PointType, PointCategory, Poin
     local TESTUNITS = ALLBUTWALLS - FACTORY - ECONOMIC - SHIELDS
 
 	local function GetRealThreatAtPosition( position, threattype )
+		local Defense
 
 		local sfake = GetThreatAtPosition( aiBrain, position, ThreatRingIMAPSize, true, threattype )
 
@@ -753,6 +754,7 @@ end
 -- this function locates a target for a squad within a given range and list of priority target types
 -- returning an actual unit and its position -- modified to include the nolayercheck option
 function FindTargetInRange( self, aiBrain, squad, maxRange, attackcategories, nolayercheck, testposition )
+    local block
 
     local position = GetPlatoonPosition(self) or false
     
@@ -782,6 +784,7 @@ function FindTargetInRange( self, aiBrain, squad, maxRange, attackcategories, no
         end
 
 		local function CheckBlockingTerrain( targetPos )  
+            local nextposHeight
         
             if MovementLayer == 'Air' then
                 return false
@@ -808,7 +811,7 @@ function FindTargetInRange( self, aiBrain, squad, maxRange, attackcategories, no
 			lastpos = { position[1], 0, position[3] }
             lastposHeight = terrainfunction( lastpos[1], lastpos[3] )
             
-            nextpos = { 0, 0, 0 }
+            local nextpos = { 0, 0, 0 }
 	
 			-- Iterate thru the number of steps - starting at the pos and adding xstep and ystep to each point
 			for i = 1, steps do

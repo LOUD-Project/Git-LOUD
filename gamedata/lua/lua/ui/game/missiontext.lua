@@ -205,6 +205,7 @@ end
 function DisplaySubtitles(textControl,captions)
     subtitleThread = ForkThread(
         function()
+            local locText
             # Display subtitles
             local lastOff = 0
             for k,v in captions do

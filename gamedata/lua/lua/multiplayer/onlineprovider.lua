@@ -18,7 +18,7 @@ function CreateLobby(autolaunch, protocol, port, playerName, uid, natTraversalPr
         lobbyfile = '/lua/ui/lobby/lobby.lua'
     end
 
-    lobby = import(lobbyfile)
+    local lobby = import(lobbyfile)
     if not lobby then
         error("Could not load " .. repr(lobbyfile))
     end

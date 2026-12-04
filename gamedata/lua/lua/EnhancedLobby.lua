@@ -177,7 +177,7 @@ function GetAIList()
 
     local AIFilesold = {}
 
-    function AddAIData(tempfile)
+    local function AddAIData(tempfile)
 
         if tempfile then
 

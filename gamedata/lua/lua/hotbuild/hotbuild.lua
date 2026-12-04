@@ -278,57 +278,57 @@ function initCycleMap()
     cycleMap:DisableHitTest()
     cycleMap:Hide()
 
-    cycle_Panel_tl = Bitmap(cycleMap)
+    local cycle_Panel_tl = Bitmap(cycleMap)
     cycle_Panel_tl:SetTexture(pathTex .. 'cycle-panel-bg-tl.dds')
     cycle_Panel_tl.Top:Set(cycleMap.Top)
     cycle_Panel_tl.Left:Set(cycleMap.Left)
     cycle_Panel_tl.Width:Set(40)
   
-    cycle_Panel_bl = Bitmap(cycleMap)
+    local cycle_Panel_bl = Bitmap(cycleMap)
     cycle_Panel_bl:SetTexture(pathTex .. 'cycle-panel-bg-bl.dds')
     cycle_Panel_bl.Bottom:Set(cycleMap.Bottom)
     cycle_Panel_bl.Left:Set(cycleMap.Left)
     cycle_Panel_bl.Width:Set(40)
   	
-    cycle_Panel_l = Bitmap(cycleMap)
+    local cycle_Panel_l = Bitmap(cycleMap)
     cycle_Panel_l:SetTexture(pathTex .. 'cycle-panel-bg-l.dds')
     cycle_Panel_l.Top:Set(cycle_Panel_tl.Bottom)
     cycle_Panel_l.Bottom:Set(cycle_Panel_bl.Top)
     cycle_Panel_l.Left:Set(cycleMap.Left)
     cycle_Panel_l.Width:Set(40)
 
-    cycle_Panel_tr = Bitmap(cycleMap)
+    local cycle_Panel_tr = Bitmap(cycleMap)
     cycle_Panel_tr:SetTexture(pathTex .. 'cycle-panel-bg-tr.dds')
     cycle_Panel_tr.Top:Set(cycleMap.Top)
     cycle_Panel_tr.Right:Set(cycleMap.Right)
     cycle_Panel_tr.Width:Set(40)
   
-    cycle_Panel_br = Bitmap(cycleMap)
+    local cycle_Panel_br = Bitmap(cycleMap)
     cycle_Panel_br:SetTexture(pathTex .. 'cycle-panel-bg-br.dds')
     cycle_Panel_br.Bottom:Set(cycleMap.Bottom)
     cycle_Panel_br.Right:Set(cycleMap.Right)
     cycle_Panel_br.Width:Set(40)
   
-    cycle_Panel_r = Bitmap(cycleMap)
+    local cycle_Panel_r = Bitmap(cycleMap)
     cycle_Panel_r:SetTexture(pathTex .. 'cycle-panel-bg-r.dds')
     cycle_Panel_r.Top:Set(cycle_Panel_tr.Bottom)
     cycle_Panel_r.Bottom:Set(cycle_Panel_br.Top)
     cycle_Panel_r.Right:Set(cycleMap.Right)
     cycle_Panel_r.Width:Set(40)
   
-    cycle_Panel_t = Bitmap(cycleMap)
+    local cycle_Panel_t = Bitmap(cycleMap)
     cycle_Panel_t:SetTexture(pathTex .. 'cycle-panel-bg-t.dds')
     cycle_Panel_t.Top:Set(cycleMap.Top)
     cycle_Panel_t.Left:Set(cycle_Panel_l.Right)
     cycle_Panel_t.Right:Set(cycle_Panel_r.Left)
   
-    cycle_Panel_b = Bitmap(cycleMap)
+    local cycle_Panel_b = Bitmap(cycleMap)
     cycle_Panel_b:SetTexture(pathTex .. 'cycle-panel-bg-b.dds')
     cycle_Panel_b.Bottom:Set(cycleMap.Bottom)
     cycle_Panel_b.Left:Set(cycle_Panel_l.Right)
     cycle_Panel_b.Right:Set(cycle_Panel_r.Left)
   
-    cycle_Panel_m = Bitmap(cycleMap)
+    local cycle_Panel_m = Bitmap(cycleMap)
     cycle_Panel_m:SetTexture(pathTex .. 'cycle-panel-bg-m.dds')
     cycle_Panel_m.Top:Set(cycle_Panel_t.Bottom)
     cycle_Panel_m.Bottom:Set(cycle_Panel_b.Top)
@@ -421,7 +421,7 @@ function buildActionBuilding(name, modifier)
     -- Start the fading thread  
     cycleThread = ForkThread(function()
 		stayTime = options.hotbuild_cycle_reset_time / 2000.0;
-		fadeTime = options.hotbuild_cycle_reset_time / 2000.0;
+		local fadeTime = options.hotbuild_cycle_reset_time / 2000.0;
 		
         WaitSeconds(stayTime)
         
@@ -571,7 +571,7 @@ function buildActionTemplate(modifier)
     -- Start the fading thread  
     cycleThread = ForkThread(function()
 		stayTime = options.hotbuild_cycle_reset_time / 2000.0;
-		fadeTime = options.hotbuild_cycle_reset_time / 2000.0;
+		local fadeTime = options.hotbuild_cycle_reset_time / 2000.0;
 		
         WaitSeconds(stayTime)
         if (not cycleMap:IsHidden()) then

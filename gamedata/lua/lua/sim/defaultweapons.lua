@@ -1195,6 +1195,7 @@ DefaultProjectileWeapon = Class(Weapon) {
         WeaponAimWantEnabled    = true,
 
         Main = function(self)
+            local HaltFireOrdered
             
             local bp                    = self.bp
             

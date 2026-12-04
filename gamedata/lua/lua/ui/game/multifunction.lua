@@ -282,7 +282,7 @@ function Create(parent)
     
     SetActiveOverlays()
 
-    function EndBehavior(mode, data)
+    local function EndBehavior(mode, data)
         if mode == 'ping' and data.pingLocation and not data.isCancel then
             UIPing.DoPing(data.pingtype)
         end

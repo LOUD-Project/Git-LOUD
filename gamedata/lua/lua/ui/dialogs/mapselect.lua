@@ -282,7 +282,7 @@ function CreateDialog(selectBehavior, exitBehavior, over, singlePlayer, defaultS
 	
     modButton.OnClick = function(self, modifiers)
 	
-        modstatus = ModManager.HostModStatus(availableMods or {})
+        local modstatus = ModManager.HostModStatus(availableMods or {})
         mapList:AbandonKeyboardFocus()
 		
         ModManager.CreateDialog( panel, true, function(modsSelected) mapList:AcquireKeyboardFocus(true)	OnModsChanged(modsSelected) end, true, modstatus)
@@ -355,7 +355,7 @@ function CreateDialog(selectBehavior, exitBehavior, over, singlePlayer, defaultS
 
     UIUtil.MakeInputModal(panel)
 
-    mapListTitle = UIUtil.CreateText(panel, "<LOC sel_map_0005>Maps", 18)
+    local mapListTitle = UIUtil.CreateText(panel, "<LOC sel_map_0005>Maps", 18)
     LayoutHelpers.AtLeftTopIn(mapListTitle, panel, 360, 176)
 
     mapList = ItemList(panel, "mapselect:mapList")
@@ -399,7 +399,7 @@ function CreateDialog(selectBehavior, exitBehavior, over, singlePlayer, defaultS
     LayoutHelpers.AtCenterIn(nopreviewtext, preview)
     nopreviewtext:Hide()
 
-    descriptionTitle = UIUtil.CreateText(panel, "<LOC sel_map_0000>Map Info", 18)
+    local descriptionTitle = UIUtil.CreateText(panel, "<LOC sel_map_0000>Map Info", 18)
     LayoutHelpers.AtLeftTopIn(descriptionTitle, panel, 35, 420)
     
     description = ItemList(panel, "mapselect:description")

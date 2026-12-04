@@ -710,14 +710,20 @@ function AIFindNavalDefensivePointForDP( aiBrain, locationType, radius, tMin, tM
         
 		-- this is the range that the current primary base is from the goal - new bases must be closer than this
         if aiBrain.PrimarySeaAttackBase then
-            test_position = aiBrain.BuilderManagers[aiBrain.PrimarySeaAttackBase].Position
             PrimaryBase = aiBrain.PrimarySeaAttackBase
         else
-            test_position = aiBrain.BuilderManagers[aiBrain.PrimaryLandAttackBase].Position
             PrimaryBase = aiBrain.PrimaryLandAttackBase
         end
-        
-		test_range = VDist3( test_position, aiBrain.AttackPlan.Goal )	
+
+        test_position = PrimaryBase and aiBrain.BuilderManagers[PrimaryBase] and aiBrain.BuilderManagers[PrimaryBase].Position
+
+        -- without a primary sea or land base (or when that base is gone) there is nothing to measure against
+        -- same result as AIFindDefensivePointForDP without a primary land base
+        if not test_position then
+            return false, false
+        end
+
+		test_range = VDist3( test_position, aiBrain.AttackPlan.Goal )
         
         if aiBrain.AttackPlan.StagePoints then
 
@@ -833,6 +839,7 @@ end
 
 -- finds Naval Areas
 function AIFindNavalAreaForExpansion( aiBrain, locationType, radius, tMin, tMax, tRings, tType, eng)
+    local threat_distance, threatdistance
 
     local Position = aiBrain.BuilderManagers[locationType].Position or false
 	

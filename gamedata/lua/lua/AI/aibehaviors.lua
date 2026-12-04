@@ -1403,6 +1403,8 @@ function AirScoutingAI( self, aiBrain )
 end
 
 function LandScoutingAI( self, aiBrain )
+    local markerseek
+    local datalist
 
     local ScoutDialog = false
 
@@ -1851,6 +1853,7 @@ function LandScoutingAI( self, aiBrain )
 end
 
 function NavalScoutingAI( self, aiBrain )
+    local Position
 
     local NavalScoutDialog = false
 
@@ -2285,7 +2288,7 @@ function RetreatAI( self, aiBrain )
     end
     
     OriginalSize = CountPlatoonUnits()
-    OriginalPlan = self.PlanName
+    local OriginalPlan = self.PlanName
 
     while PlatoonExists( aiBrain, self) do
     
@@ -5351,7 +5354,7 @@ function AirForceAI_Gunship_LOUD( self, aiBrain )
 	local path, reason, prevposition, paththreat
     local newpath, pathsize, destiny
     
-    strikerange = LOUDMAX( 96, ScenarioInfo.IMAPSize )
+    local strikerange = LOUDMAX( 96, ScenarioInfo.IMAPSize )
 	
     while PlatoonExists(aiBrain, self) and (LOUDFLOOR(LOUDTIME()) - MissionStartTime) <= missiontime do
 
@@ -5733,6 +5736,7 @@ end
 -- Creates a list of naval bases, water based mass and combat markers
 -- Will use this list as a target list unless there is local contact
 function NavalForceAILOUD( self, aiBrain )
+    local TargetThreats
 
     if ScenarioInfo.NavalForceDialog then
         LOG("*AI DEBUG "..aiBrain.Nickname.." NFAI "..self.BuilderName.." starts")
@@ -7036,6 +7040,7 @@ end
 -- and has no means of making one -- weights towards counted and primary bases first
 -- primary bases are allowed to exceed the engineer cap by 1
 function EngineerTransferAI( self, aiBrain )
+    local capCheck
 
     local EngineerTransferDialog = false
 
@@ -8636,22 +8641,22 @@ function SelfUpgradeThread ( unit, faction, aiBrain, masslowtrigger, energylowtr
 	
 	-- set defaults for any without triggers
 	if not masslowtrigger then
-		local masslowtrigger = .85
-		local energylowtrigger = 1.10
+		masslowtrigger = .85
+		energylowtrigger = 1.10
 	end
     
     if not masshightrigger then
-        local masshightrigger = 2
-        local energyhightrigger = 2
+        masshightrigger = 2
+        energyhightrigger = 2
     end
 	
 	if not checkperiod then
-		local checkperiod = 20
-		local initialdelay = 240
+		checkperiod = 20
+		initialdelay = 240
 	end
 	
 	if not bypassecon then
-		local bypassecon = false
+		bypassecon = false
 	end
     
     local buildrate = unit:GetBuildRate()               --- build rate of constructing unit
@@ -9109,6 +9114,7 @@ end
 -- this function is quite simple - in concept - utilize the weapon toggle that some units have
 -- which allow it to shoot both at AIR units and LAND/NAVAL units
 function AirLandToggleThread(unit, aiBrain)
+    local frndGround
 	
     local GetNumUnitsAroundPoint = GetNumUnitsAroundPoint
     local WaitTicks = WaitTicks
@@ -9719,6 +9725,7 @@ end
 
 
 function CheckBlockingTerrain( pos, targetPos )
+    local nextposHeight
 
     local GetTerrainHeight = GetTerrainHeight	
 

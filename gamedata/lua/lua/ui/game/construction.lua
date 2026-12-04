@@ -1279,6 +1279,7 @@ end
 	end
 
 	function ButtonReleaseCallback()
+	    local first_modified_index
     
 	    if dragging == true then
         

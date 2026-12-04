@@ -188,7 +188,7 @@ function RemoteViewing(SuperClass)
 			-- here is where we would drop in a function to defeat remote viewing (ie - antiteleport)
 			-- essentially costing the user the energy but remote entity fails to materialize
 			-- this code taken from Black Ops
-            VisibleEntityWillBeCreated = self:AntiTeleportBlock( self:GetAIBrain(), self.RemoteViewingData.VisibleLocation )
+            local VisibleEntityWillBeCreated = self:AntiTeleportBlock( self:GetAIBrain(), self.RemoteViewingData.VisibleLocation )
             
             if VisibilityEntityWillBeCreated and self.RemoteViewingData.VisibleLocation then
 

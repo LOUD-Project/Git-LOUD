@@ -840,6 +840,7 @@ EngineerManager = Class(BuilderManager) {
 		-- This is then passed off to the BaseMonitorAlertTimeoutLOUD which will follow that threat,
 		-- keeping it updated and active, or expiring it when it is no longer valid
 		local function BaseMonitorThreatCheck()
+            local experimentalsair, experimentalssea
  
             local GetUnitsAroundPoint   = GetUnitsAroundPoint
             local VDist2Sq              = VDist2Sq
@@ -1295,6 +1296,7 @@ EngineerManager = Class(BuilderManager) {
 	-- I decided that the longer an alert goes on, the greater the period should
 	-- be between responses from the AI - I grow it by 10 seconds per cycle
 	BaseMonitorDistressResponseThread = function( self, aiBrain )
+        local groupftrcount
 	
         local GetPosition   = GetPosition
         local LOUDABS       = LOUDABS
@@ -1396,6 +1398,7 @@ EngineerManager = Class(BuilderManager) {
 		-- and rivers and other serious terrain blockages -- these are generally identified by
         -- a rapid elevation change over a very short distance
 		local function CheckBlockingTerrain( pos, targetPos )
+            local nextposHeight
 
             local GetTerrainHeight = GetTerrainHeight	
 

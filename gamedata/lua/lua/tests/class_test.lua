@@ -24,7 +24,7 @@ function test_1()
         e=8
     }
 
-    c3 = C3()
+    local c3 = C3()
 
     expect_equal(c3.a, 6)
     expect_equal(c3.b, 7)
@@ -45,10 +45,10 @@ function test_2()
     C1 = Class {
         x = 1
     }
-    C2a = Class {
+    local C2a = Class {
         x = 2
     }
-    C2b = Class(C1) {
+    local C2b = Class(C1) {
         x = 2
     }
     expect_error("field 'x' is ambiguous", Class(C1,C2a), { })
@@ -81,14 +81,14 @@ function test_ambiguous_inheritance()
     expect_equal(C4.S.x, 'S1')
 
     # x is not ambiguous within the new class here, but is ambiguous within the new state S
-    C5 = Class(C1) { x='C5' }
+    local C5 = Class(C1) { x='C5' }
     expect_equal(C5.x, 'C5')
     expect_equal(C5.S.x, 'S1')
 end
 
 function test_state_switching()
 
-    SM1 = Class {
+    local SM1 = Class {
         common = 11,
         what = 'SM1',
 
@@ -126,7 +126,7 @@ function test_state_switching()
     ChangeState(obj, 'One')
     expect_equal(obj.log:Get(), "SM1> <one one> <two two> <enter state Three. How special. SM1> <one ")
 
-    SM2 = Class(SM1) {
+    local SM2 = Class(SM1) {
         what = 'SM2',
         One = State { }, # don't inherit from SM1.One, so what='SM2'
         Three = State(SM1.Three) {

@@ -35,7 +35,7 @@ local function CreateDialog(clients)
     parent:SetNeedsFrameUpdate(true)
     parent.time = 0
 
-    bg = Bitmap(parent, UIUtil.UIFile('/scx_menu/panel-brd/panel_brd_m.dds'))
+    local bg = Bitmap(parent, UIUtil.UIFile('/scx_menu/panel-brd/panel_brd_m.dds'))
     LayoutHelpers.FillParent(bg, parent)
 
     bg.border = CreateBorder(bg)

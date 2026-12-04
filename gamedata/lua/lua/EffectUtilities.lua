@@ -1907,6 +1907,7 @@ function CleanupTeleportChargeEffects(self)
 end
 
 function EXTeleportChargeEffects(self)
+    local energyCost, EXTeleTime
 
     if not self.Dead then
 

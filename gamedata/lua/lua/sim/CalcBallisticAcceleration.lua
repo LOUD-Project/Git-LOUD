@@ -33,6 +33,7 @@ local default_value = 4.9
 --- an accurate hit - originally implemented for bombs, it can apply to any projectile
 --- that requires a downward velocity adjustment over basic gravity (which is the default_value)
 CalculateBallisticAcceleration = function (weapon, proj)
+    local vvert
 
     local Projectiles = weapon.CBFP_CalcBallAcc.ProjectilesPerOnFire or 1
     
