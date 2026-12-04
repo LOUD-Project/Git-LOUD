@@ -3008,15 +3008,23 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 
 			-- tracks if we used threat to determine Orientation
 			local Direction = false
+            local threattype = 'Economy'
             
-            --LOG("*AI DEBUG Getting Orientation for location "..repr(location).." on tick "..GetGameTick() )
+            ---LOG("*AI DEBUG "..aiBrain.Nickname.." sets Orientation for "..repr(Basename).." location "..repr(location).." on tick "..GetGameTick() )
 			
-			local threats = aiBrain:GetThreatsAroundPosition( location, 16, true, 'Economy' )
+			local threats = aiBrain:GetThreatsAroundPosition( location, 16, true, threattype )
+            
+            if LOUDGETN(threats) == 0 then
+            
+                threattype = 'AntiSurface'
+                threats = aiBrain:GetThreatsAroundPosition( location, 8, true, threattype )
+            end
 
-            --LOG("AI DEBUG Threats around position are "..repr(threats))
+            ---LOG("*AI DEBUG "..aiBrain.Nickname.." "..threattype.." Threats around position are "..repr(threats))
             
 			-- the sort key of an entry is the same in every comparison: computed once per entry
 			local sortkey = {}
+
 			LOUDSORT( threats, function(a,b)
 				local VDist2Sq = VDist2Sq
 				local ka = sortkey[a]
@@ -3033,7 +3041,9 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 			end )
 		
             local counter   = 0
-            local avgpos    = VectorCached
+            local avgpos    = {0,0,0}
+            
+            avgpos[2] = LOUDFLOOR(location[2])
             
 			for _,v in threats do
 			
@@ -3047,14 +3057,19 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
             --- if there are no threats on the map - then orient towards middle of the map
             if counter == 0 then
        
-                LOG("*AI DEBUG "..aiBrain.Nickname.." Set Orientation - No threats were found for location "..repr(Basename or location) )
+                ---LOG("*AI DEBUG "..aiBrain.Nickname.." Set Orientation - No threats were found for location "..repr(Basename or location).." using centre of map" )
 
                 avgpos[1] = Mx/2
                 avgpos[3] = Mz/2
-                counter = 1
+            else
+                avgpos[1] = avgpos[1]/counter
+                avgpos[3] = avgpos[3]/counter
+                
+                ---LOG("*AI DEBUG "..aiBrain.Nickname.." average threat position is "..repr(avgpos))
             end
             
-			Direction = GetDirectionInDegrees( {avgpos[1]/counter, location[2], avgpos[3]/counter}, location )
+            --- an important note about GetDirectionInDegrees - 0 equates to WEST, not north.
+			Direction = GetDirectionInDegrees( avgpos, location )
 
 			if Direction then
 			
@@ -3112,6 +3127,8 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 				end
 
 			end
+            
+            ---LOG("*AI DEBUG "..aiBrain.Nickname.." threat Direction for location "..repr(location).." is "..repr(Direction).." Orientation "..repr(Orient).." on tick "..GetGameTick())
 
 			-- store the Orientation for any given base
 			if Basename then
