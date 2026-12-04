@@ -1057,28 +1057,45 @@ function SetupAICheat(aiBrain)
 
 end
 
+-- ApplyCheatBuffs runs for every unit created - the excluded category and the buff names of each army are built once
+local CHEATEXCLUDED = (categories.NUKE + categories.ANTIMISSILE) * categories.SILO
+local CheatBuffNames = {}
+
+local function GetCheatBuffNames( ArmyIndex )
+
+    local names = CheatBuffNames[ArmyIndex]
+
+    if not names then
+        names = { BuildRate = 'CheatBuildRate'..ArmyIndex, Income = 'CheatIncome'..ArmyIndex, Intel = 'CheatIntel'..ArmyIndex, ALL = 'CheatALL'..ArmyIndex }
+        CheatBuffNames[ArmyIndex] = names
+    end
+
+    return names
+end
+
 -- and this function will apply them to units as they are created
 function ApplyCheatBuffs(unit)
 
 	local LOUDENTITY = EntityCategoryContains
 
     -- Cheatbuffs are NOT applied to Insignificant units or NUKE/ANTI-NUKE units --
-	if not LOUDENTITY( NOTUNIT, unit) and not LOUDENTITY((categories.NUKE + categories.ANTIMISSILE) * categories.SILO, unit ) then
-    
+	if not LOUDENTITY( NOTUNIT, unit) and not LOUDENTITY( CHEATEXCLUDED, unit ) then
+
         local aiBrain = GetAIBrain(unit)
         local ArmyIndex = aiBrain.ArmyIndex
+        local names = GetCheatBuffNames( ArmyIndex )
 
 		local ApplyBuff = import('/lua/sim/buff.lua').ApplyBuff
         local RemoveBuff = import('/lua/sim/buff.lua').RemoveBuff
 
-		ApplyBuff(unit, 'CheatBuildRate'..ArmyIndex)		
-		ApplyBuff(unit, 'CheatIncome'..ArmyIndex)
-        
-        if aiBrain.Personality == 'loud' then
-		
-            ApplyBuff(unit, 'CheatIntel'..ArmyIndex)
+		ApplyBuff(unit, names.BuildRate)
+		ApplyBuff(unit, names.Income)
 
-            ApplyBuff(unit, 'CheatALL'..ArmyIndex)
+        if aiBrain.Personality == 'loud' then
+
+            ApplyBuff(unit, names.Intel)
+
+            ApplyBuff(unit, names.ALL)
             
             ApplyBuff(unit, 'CheatMOBILE')
         
@@ -1139,8 +1156,15 @@ function SetArmyPoolBuff(aiBrain, AIMult)
     modifier = 0.25 * modifier
     modifier = 1.0 + modifier
 
+    -- the four cheat buff names of this army - built once, used for the definitions and for every unit below
+    local ArmyIndex = aiBrain.ArmyIndex
+    local nameBuildRate = 'CheatBuildRate'..ArmyIndex
+    local nameIncome = 'CheatIncome'..ArmyIndex
+    local nameIntel = 'CheatIntel'..ArmyIndex
+    local nameALL = 'CheatALL'..ArmyIndex
+
     -- Modify Buildrate buff
-    local buffDef = Buffs['CheatBuildRate'..aiBrain.ArmyIndex]
+    local buffDef = Buffs[nameBuildRate]
     local buffAffects = buffDef.Affects
 
     buffAffects.BuildRate.Mult = AIMult
@@ -1155,14 +1179,14 @@ function SetArmyPoolBuff(aiBrain, AIMult)
 
 
     -- Modify CheatIncome buff
-    buffDef = Buffs['CheatIncome'..aiBrain.ArmyIndex]
+    buffDef = Buffs[nameIncome]
     buffAffects = buffDef.Affects
 
     buffAffects.EnergyProduction.Mult = AIMult
     buffAffects.MassProduction.Mult = AIMult
     
     -- Modify CheatIntel buff
-    buffDef = Buffs['CheatIntel'..aiBrain.ArmyIndex]
+    buffDef = Buffs[nameIntel]
     buffAffects = buffDef.Affects
     
 	buffAffects.VisionRadius.Mult = AIMult
@@ -1172,7 +1196,7 @@ function SetArmyPoolBuff(aiBrain, AIMult)
 	buffAffects.SonarRadius.Mult = AIMult
     
     -- Modify CheatALL buff
-    buffDef = Buffs['CheatALL'..aiBrain.ArmyIndex]
+    buffDef = Buffs[nameALL]
     buffAffects = buffDef.Affects
     
     local modifier = math.max(0, AIMult - 1.0)
@@ -1188,12 +1212,18 @@ function SetArmyPoolBuff(aiBrain, AIMult)
     -- loop thru all the units for this AI --
     if aiBrain.BrainType == 'AI' then
 
-        local ArmyIndex = aiBrain.ArmyIndex
         local allUnits = aiBrain:GetListOfUnits(ALLUNITS, false, false)
     
         --LOG("*AI DEBUG "..aiBrain.Nickname.." Setting Army Pool Buff to "..repr(AIMult).." at time "..GetGameTimeSeconds() )
 
-        local RefreshBuff = import('/lua/sim/buff.lua').RefreshBuff
+        local BuffFile = import('/lua/sim/buff.lua')
+        local RefreshBuff = BuffFile.RefreshBuff
+
+        -- whether a buff can be refreshed in place depends only on its definition - worked out once, not per unit
+        local simpleIncome = BuffFile.IsSimpleRefresh( Buffs[nameIncome] )
+        local simpleBuildRate = BuffFile.IsSimpleRefresh( Buffs[nameBuildRate] )
+        local simpleIntel = BuffFile.IsSimpleRefresh( Buffs[nameIntel] )
+        local simpleALL = BuffFile.IsSimpleRefresh( Buffs[nameALL] )
 
         for _, unit in allUnits do
 
@@ -1201,10 +1231,10 @@ function SetArmyPoolBuff(aiBrain, AIMult)
             -- (same result as RemoveBuff + ApplyBuff, but each value is set only once)
             -- dying units are skipped, their buffs are already gone (Unit SetDead)
             if not unit.Dead then
-                RefreshBuff(unit, 'CheatIncome'..ArmyIndex)
-                RefreshBuff(unit, 'CheatBuildRate'..ArmyIndex)
-                RefreshBuff(unit, 'CheatIntel'..ArmyIndex)
-                RefreshBuff(unit, 'CheatALL'..ArmyIndex)
+                RefreshBuff(unit, nameIncome, simpleIncome)
+                RefreshBuff(unit, nameBuildRate, simpleBuildRate)
+                RefreshBuff(unit, nameIntel, simpleIntel)
+                RefreshBuff(unit, nameALL, simpleALL)
             end
         end
     end
