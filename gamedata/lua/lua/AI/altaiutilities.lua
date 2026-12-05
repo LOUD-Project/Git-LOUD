@@ -215,7 +215,7 @@ function UnfinishedBody(self, eng, aiBrain)
 
 	else
         eng.AssistPlatoon = nil
-		LOG("*AI DEBUG "..aiBrain.Nickname.." Unfinished finds no units")
+		--LOG("*AI DEBUG "..aiBrain.Nickname.." Unfinished finds no units")
     end
 end
 
@@ -738,9 +738,9 @@ function AIFindNavalDefensivePointForDP( aiBrain, locationType, radius, tMin, tM
                         basename = aiBrain.AttackPlan.StagePoints[k].Name
                         position = aiBrain.AttackPlan.StagePoints[k].Position
                         
-                        --LOG("*AI DEBUG "..aiBrain.Nickname.." Naval DP checking Stagepoint "..k.." "..repr(basename))
+                        ---LOG("*AI DEBUG "..aiBrain.Nickname.." Naval DP checking Stagepoint "..k.." "..repr(v))
                     
-                        if not LOUDFIND(basename, 'NavalDefensive') then
+                        if not ( LOUDFIND(basename, 'NavalDefensive') or LOUDFIND(basename, 'WaterPN') ) then
                             continue
                         end
                 
@@ -761,13 +761,15 @@ function AIFindNavalDefensivePointForDP( aiBrain, locationType, radius, tMin, tM
             end
         end
         
+        -- if the Attack Plan doesn't give us a position to use
+        -- find one in the original fashion
         if LOUDGETN(positions) < 1 then
             positions = LOUDCONCAT(positions,AIUtils.AIGetMarkersAroundLocation( aiBrain, 'NavalDefensivePoint', test_position, radius, tMin, tMax, tRings, tType))
         end
 
 		LOUDSORT(positions, function(a,b) local VDist2Sq = VDist2Sq return VDist2Sq(a.Position[1],a.Position[3], test_position[1],test_position[3]) < VDist2Sq(b.Position[1],b.Position[3], test_position[1],test_position[3] ) end )
 
-        --LOG("*AI DEBUG "..aiBrain.Nickname.." NAVAL DP Positions ARE "..repr(positions))
+        ---LOG("*AI DEBUG "..aiBrain.Nickname.." NAVAL DP Positions ARE "..repr(positions))
         
 		-- so we now have a list of ALL the Naval DP positions on the map
 		-- loop thru the list and eliminate any that are already in use
@@ -778,7 +780,7 @@ function AIFindNavalDefensivePointForDP( aiBrain, locationType, radius, tMin, tM
             position    = marker.Position
 			removed     = false
 
-            --- check if base in use already
+            -- check if base in use already
 			for _,brain in Brains do
 		
                 if brain.BrainType != 'AI' or brain.Nickname == 'civilian' then
@@ -795,21 +797,21 @@ function AIFindNavalDefensivePointForDP( aiBrain, locationType, radius, tMin, tM
             -- with naval bases hosting amphibious units, we must be careful of overlap with ALL types of bases
 			if (not removed) then
 
-                --- check for being too close to my own bases
+                -- check for being too close to my own bases
 				for basename, base in aiBrain.BuilderManagers do
                 
                     test_distance = VDist3( base.Position, position )   --- distance from this base to new marker
 		
 					if test_distance < minimum_baserange then
                     
-                        ---LOG("*AI DEBUG "..aiBrain.Nickname.." removed "..repr(name).." for minimum range to existing base "..repr(basename).." at "..VDist3( base.Position, position ) )
+                        LOG("*AI DEBUG "..aiBrain.Nickname.." removed "..repr(name).." for minimum range to existing base "..repr(basename).." at "..VDist3( base.Position, position ) )
 
 						removed = true
 						break
                     end
                 end
                 
-                --- check for being further to goal than my current Primary
+                -- check for being further to goal than my current Primary
                 if not removed then
                     
                     if aiBrain.BuilderManagers[PrimaryBase].Position then
@@ -818,7 +820,7 @@ function AIFindNavalDefensivePointForDP( aiBrain, locationType, radius, tMin, tM
 
                         if test_distance > test_range then  --- if new marker further than existing Primary
                     
-                            --LOG("AI DEBUG "..aiBrain.Nickname.." removed "..repr(name).." at range "..test_distance.." >> than primary "..PrimaryBase.." range "..test_range )
+                            LOG("AI DEBUG "..aiBrain.Nickname.." removed "..repr(name).." at range "..test_distance.." >> than primary "..PrimaryBase.." range "..test_range )
 
                             removed = true
                             break
@@ -850,7 +852,7 @@ function AIFindNavalAreaForExpansion( aiBrain, locationType, radius, tMin, tMax,
 	local Brains = ArmyBrains
 
 	local minimum_baserange = 160 + (ScenarioInfo.IMAPSize/4)
-    	
+
     if Position then 
 
         local VDist3 = VDist3
