@@ -1093,7 +1093,11 @@ function MassExtractorHasStorageAndLessDefense(aiBrain, locationType, mindistanc
                 -- a count is never below 0 - with no storage required (e.g. Integrated Storage) the engine query is skipped
                 if minstorageunits <= 0 or GetNumberOfOwnUnitsAroundPoint(aiBrain, MASSSTORAGE, mexposition, 5) >= minstorageunits then
 
-                    return GetNumUnitsAroundPoint(aiBrain, defensecategory, mexposition, 20, 'Ally') < maxdefenses
+                    -- any extractor that still needs defense will do (as EngineerBuildMassDefenseAdjacencyAI looks for)
+                    -- before, the first extractor with storage decided alone - when it was defended the answer was no
+                    if GetNumUnitsAroundPoint(aiBrain, defensecategory, mexposition, 20, 'Ally') < maxdefenses then
+                        return true
+                    end
                 end
             end
         end
