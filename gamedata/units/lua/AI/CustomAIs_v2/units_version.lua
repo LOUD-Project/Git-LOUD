@@ -1,4 +1,4 @@
 AI = {
 	Name = "UNITS",
-	Version = "8.04 LOUD",
+	Version = "8.05 LOUD",
 }
