@@ -195,7 +195,7 @@ UnitBlueprint {
 
             RackSalvoChargeTime = 0.5,
 
-            RackSalvoFiresAfterCharge = true,
+            --RackSalvoFiresAfterCharge = true,
 
             RackSalvoReloadTime = 3.6,
 
@@ -219,6 +219,7 @@ UnitBlueprint {
             Turreted = false,
 
             WeaponRepackTimeout = 1.5,
+            WeaponUnpacks = true,
             WeaponUnpackAnimation = '/units/xel0306/xel0306_aopen.sca',
             WeaponUnpackAnimationRate = 1,
         },
