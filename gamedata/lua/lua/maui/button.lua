@@ -122,7 +122,7 @@ Button = Class(Bitmap) {
             dragger.OnRelease = function(dragger, x, y)
                 dragger:Destroy()
                 self.mDragger = nil
-                if self.mMouseOver then
+                if not IsDestroyed(self) and self.mMouseOver then
                     if self.mAltToggledFlag then
                         self:SetTexture(self.mAltHighlight)
                     else
@@ -134,7 +134,7 @@ Button = Class(Bitmap) {
                 end
             end
             dragger.OnCancel = function(dragger)
-                if self.mMouseOver then
+                if not IsDestroyed(self) and self.mMouseOver then
                     if self.mAltToggledFlag then
                         self:SetTexture(self.mAltHighlight)
                     else
