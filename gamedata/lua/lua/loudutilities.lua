@@ -7129,7 +7129,7 @@ function DrawAttackPlanNodes(self)
 			
 				-- draw the movement path --
 				for _,v in self.AttackPlan.StagePoints[0].Path do
-				
+                    
 					DLP( lastdraw, v, '00cc33' )
 					lastdraw = v
 				
@@ -7149,8 +7149,14 @@ function DrawAttackPlanNodes(self)
 				if self.AttackPlan.StagePoints[i].Path then
 				
 					for _,v in self.AttackPlan.StagePoints[i].Path do
+                    
+                        if self.AttackPlan.StagePoints[i].Type == 'Land' then
 				
-						DLP( lastdraw,v, '00cc33' )
+                            DLP( lastdraw,v, '00cc33' ) -- land path    
+                        else
+                            DLP( lastdraw,v, 'ff8000' ) -- amphib path
+                        end
+                        
 						lastdraw = v
 				
 					end
