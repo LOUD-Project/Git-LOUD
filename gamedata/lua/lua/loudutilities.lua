@@ -6567,8 +6567,6 @@ end
 -- The purpose of this is to create a series of points (Stagepoints) that the AI will attempt
 -- to seize control of - on his way to GOAL
 function CreateAttackPlan( self, enemyPosition )
-    local testdistance
-    local reason
 
     local GetSurfaceHeight = GetSurfaceHeight
     local GetTerrainHeight = GetTerrainHeight
@@ -6588,9 +6586,9 @@ function CreateAttackPlan( self, enemyPosition )
 		ForkThread( AISendChat, 'allies', self.Nickname, 'Creating Attack Plan for '..ArmyBrains[self:GetCurrentEnemy().ArmyIndex].Nickname )
 	end
 
-	local stagesize     = 300 + (ScenarioInfo.IMAPSize/2)
-	local minstagesize  = (stagesize * .5) * (stagesize * .5)
-	local maxstagesize  = (stagesize * 1.4) * (stagesize * 1.4)
+	local stagesize     = LOUDFLOOR(350 + (ScenarioInfo.IMAPSize/2))
+	local minstagesize  = LOUDFLOOR(stagesize * .45)
+	local maxstagesize  = LOUDFLOOR(stagesize * 1.33)
 
     local startx, startz = self:GetCurrentEnemy():GetArmyStartPos()
     
@@ -6640,16 +6638,17 @@ function CreateAttackPlan( self, enemyPosition )
 
     --LOG( dialog.." used markerlist is "..repr(usedmarkerlist))
 
-    local CDistance,GDistance,SDistance
-    local counter = 0
-    local throttle = 0
+    local CDistance, GDistance, SDistance
+    local claimed   = false
+    local counter   = 0
+    local throttle  = 0
 
     if not StartPosition then
         return
     end
     
     -- distance from start to goal
-    CDistance = VDist2Sq(StartPosition[1],StartPosition[3], Goal[1],Goal[3])
+    CDistance = VDist2(StartPosition[1],StartPosition[3], Goal[1],Goal[3])
   
     local markerlist    = {}
     local markers       = ScenarioInfo.Env.Scenario.MasterChain._MASTERCHAIN_.Markers
@@ -6658,7 +6657,7 @@ function CreateAttackPlan( self, enemyPosition )
     -- build masterlist of ALL valid staging points between start and goal
     for k,v in markers do
     
-        local claimed = false
+        claimed = false
 
         -- ignore any marker already in use by an ALLIED AI
         for _, base in usedmarkerlist do
@@ -6674,10 +6673,11 @@ function CreateAttackPlan( self, enemyPosition )
         end
 
         -- distance from this marker to the goal
-        GDistance = VDist2Sq(v.position[1],v.position[3], Goal[1],Goal[3])
+        GDistance = VDist2(v.position[1],v.position[3], Goal[1],Goal[3])
         -- distance from this marker to the start
-        SDistance = VDist2Sq(v.position[1],v.position[3], StartPosition[1],StartPosition[3])
+        SDistance = VDist2(v.position[1],v.position[3], StartPosition[1],StartPosition[3])
 
+        -- create a markerlist by filtering the markers table by distances and type
         for _,t in markertypes do
         
             throttle = throttle + 1
@@ -6685,7 +6685,7 @@ function CreateAttackPlan( self, enemyPosition )
             if v.type == t then
 
 				-- only add markers that are at least minstagesize away from the start
-                if SDistance > minstagesize
+                if SDistance >= minstagesize
 				
 					-- and at least minstagesize from the final goal
 					and GDistance > minstagesize
@@ -6701,7 +6701,7 @@ function CreateAttackPlan( self, enemyPosition )
                 end
             end
 
-            if LOUDMOD(throttle, 15) == 1 then
+            if LOUDMOD(throttle, 30) == 1 then
                 WaitTicks(1)
             end
 
@@ -6730,25 +6730,25 @@ function CreateAttackPlan( self, enemyPosition )
         self.AttackPlan.GoCheckRatio = 3        -- ratio for 100% Go signal
     end
 
-    self.AttackPlan.Goal = nil
+    self.AttackPlan.Goal        = nil
     self.AttackPlan.CurrentGoal = nil
-    self.AttackPlan.GoSignal = false
-    self.AttackPlan.Pending = true
+    self.AttackPlan.GoSignal    = false
+    self.AttackPlan.Pending     = true
     
     local StagePoints = {}
 
     local StageCount = 0
     local looptest = 0
     
-	local CurrentBestPathLength, CurrentPoint, CurrentPointDistance, cyclecount, goaldistance, holdpathlength
-    local position, positions, path, pathlength, pathtype, pointpathlength, reasontestdistance
+	local CurrentBestPathLength, CurrentPoint, CurrentPointDistance, cyclecount, holdpathlength
+    local position, positions, path, pathlength, pathtype, pointpathlength, reason
     
     path = false
     pathlength = 0
 
     -- we always start checking from here --
     CurrentPoint = LOUDCOPY(StartPosition)
-    CurrentPointDistance = VDist2(CurrentPoint[1],CurrentPoint[3], Goal[1],Goal[3])
+    CurrentPointDistance = LOUDFLOOR( VDist2(CurrentPoint[1],CurrentPoint[3], Goal[1],Goal[3]) )
 
     -- FIRST - see if we can path from start to the goal using LAND --
     pathtype = 'Land'
@@ -6756,10 +6756,6 @@ function CreateAttackPlan( self, enemyPosition )
     
     -- if not - try AMPHIB --
     if not path then
-        
-        if AttackPlanDialog then
-            LOG( dialog.." finds no LAND path to Goal "..repr(Goal).." from StartPosition of "..repr(CurrentPoint).." reason is "..repr(reason) )
-        end
 
         pathtype = 'Amphibious'
         path, reason, pathlength = PlatoonGenerateSafePathToLOUD( self, 'AttackPlannerAmphib', 'Amphibious', CurrentPoint, Goal, 7500, 250)
@@ -6770,7 +6766,7 @@ function CreateAttackPlan( self, enemyPosition )
         pathtype = 'Unknown'
         
         if AttackPlanDialog then
-            LOG( dialog.." finds no viable LAND or AMPHIB path to Goal "..repr(Goal).." from StartPosition of "..repr(CurrentPoint).." reason is "..repr(reason) )
+            LOG( dialog.." finds no viable LAND or AMPHIB path to Goal "..repr(Goal).." from StartPosition of "..repr(CurrentPoint).." reason is "..reason )
         end
         
         GoalReached = true
@@ -6778,16 +6774,16 @@ function CreateAttackPlan( self, enemyPosition )
     else
     
         if AttackPlanDialog then
-            LOG( dialog.." finds "..pathtype.." path from Start to goal - Distance is "..CurrentPointDistance.." pathlength distance is "..math.floor(pathlength) )
+            LOG( dialog.." finds "..pathtype.." path from Start to goal - Distance is "..CurrentPointDistance )
         end
         
         CurrentBestPathLength = pathlength
 
         if AttackPlanDialog then
-            LOG( dialog.." Method set to "..repr(pathtype) )
-            LOG( dialog.." Stagesize is "..LOUDFLOOR(stagesize))
-            LOG( dialog.." Min stage is "..LOUDFLOOR(LOUDSQRT(minstagesize)))
-            LOG( dialog.." Max stage is "..LOUDFLOOR(LOUDSQRT(maxstagesize)))
+            LOG( dialog.." Method set to "..repr(pathtype).." from "..repr(CurrentPoint).." to "..repr(Goal).." path length is "..CurrentBestPathLength )
+            LOG( dialog.." Stagesize is "..stagesize )
+            LOG( dialog.." Min stage is "..minstagesize )
+            LOG( dialog.." Max stage is "..maxstagesize )
         end
 
         -- record if attack plan can be land based or not - start with land - but fail over to amphibious if no path --
@@ -6798,22 +6794,25 @@ function CreateAttackPlan( self, enemyPosition )
     cyclecount = 0
 
     while not GoalReached do
+    
+        CDistance = VDist2(CurrentPoint[1],CurrentPoint[3], Goal[1],Goal[3])
  
-    	-- if current point is within stagesize of goal we're done
-        if VDist2Sq(CurrentPoint[1],CurrentPoint[3], Goal[1],Goal[3]) <= maxstagesize then
+    	-- if current point is within maxstagesize of the Goal then we're done
+        if  CDistance <= maxstagesize then
 		
             GoalReached = true
 			
         else
 
             if AttackPlanDialog then
-                LOG( dialog.." Stagecount ".. StageCount+1 .." BEGINS - distance to goal is "..LOUDFLOOR(VDist2(CurrentPoint[1],CurrentPoint[3], Goal[1],Goal[3])).." Current Point is "..repr(CurrentPoint) )
-                LOG( dialog.." Stagecount ".. StageCount+1 .." needs to be less than "..LOUDFLOOR((CurrentPointDistance - 100)).." from the goal and have a path length of less than "..math.floor(CurrentBestPathLength) )
+                LOG( dialog.." Stagecount ".. StageCount+1 .." BEGINS - Current Point "..repr(CurrentPoint).." goal distance "..LOUDFLOOR(CDistance).." candidates must be closer and have a goal path length of less than "..math.floor(CurrentBestPathLength) )
             end
           
             -- sort the markerlist for closest to the current point --
             LOUDSORT( markerlist, function(a,b) local VDist2Sq = VDist2Sq return VDist2Sq(a.Position[1],a.Position[3], CurrentPoint[1],CurrentPoint[3]) < VDist2Sq(b.Position[1],b.Position[3], CurrentPoint[1],CurrentPoint[3]) end )
 
+            ---LOG("* AI DEBUG "..self.Nickname.." markerlist is "..repr(markerlist))
+            
             positions = {}
             counter = 0
 
@@ -6822,52 +6821,40 @@ function CreateAttackPlan( self, enemyPosition )
             -- note that the path value might exceed these limits - but the crow flies distance cannot
 
 			-- Filter the list of markers
-            for _,v in markerlist do
+            for markerlistkey, v in markerlist do
             
-                position = v.Position
+                position = LOUDCOPY(v.Position)
 
                 -- load balancing --
-                if cyclecount > 2 then
+                if cyclecount > 3 then
                     WaitTicks(1)
                     cyclecount = 0
                 end
 
-                -- distance from CurrentPoint
-                testdistance = VDist2Sq( position[1],position[3], CurrentPoint[1],CurrentPoint[3])
+                -- distance from Start(CurrentPoint) to this position
+                SDistance = VDist2( position[1],position[3], CurrentPoint[1],CurrentPoint[3])
 
-                if testdistance > maxstagesize then
-                    break -- the remainder will fail --
+                if SDistance > maxstagesize then
+                    break       -- beyond maximum - end iteration the remainder will fail --
+                end
+                
+                if SDistance < minstagesize then
+                    continue    -- too close to current point
+                end
+
+                -- distance from this position to the Goal
+                GDistance = VDist2( position[1],position[3], Goal[1],Goal[3])
+                
+                if GDistance > CurrentPointDistance - 100 then
+                    continue    -- not closer than Current Point
+                end
+                
+                if GDistance < minstagesize then
+                    continue
                 end
 
                 if AttackPlanDialog then
-                    LOG( dialog.." Stagecount ".. StageCount+1 .." reviewing "..repr(v.Name).." distance is "..LOUDFLOOR(LOUDSQRT(testdistance)).." from current point" )
-                end
-                
-                if testdistance < minstagesize then
-                    if AttackPlanDialog then
-                        LOG( dialog.." point too close to current point "..testdistance.." < "..LOUDSQRT(minstagesize) )
-                    end
-
-                    continue
-                end
-
-                -- distance to the Goal
-                goaldistance = VDist2( position[1],position[3], Goal[1],Goal[3])
-                
-                if goaldistance >= (CurrentPointDistance - 125) then
-                    if AttackPlanDialog then
-                        LOG( dialog.." point is not 125 closer to goal "..goaldistance.." >= "..(CurrentPointDistance -125) )
-                    end
-
-                    continue
-                end
-                
-                if goaldistance < LOUDSQRT(minstagesize) then
-                    if AttackPlanDialog then
-                        LOG( dialog.." point too close to goal "..goaldistance.." < "..LOUDSQRT(minstagesize) )
-                    end
-
-                    continue
+                    LOG( dialog.." Stagecount ".. StageCount+1 .." REVIEWS "..v.Name.." at "..repr(position) )
                 end
 
                 cyclecount = cyclecount + 1
@@ -6878,20 +6865,26 @@ function CreateAttackPlan( self, enemyPosition )
 
                 -- get the pathlength of this position to the Goal position -- using LAND
                 if (not LocationInWaterCheck(Goal)) and (not LocationInWaterCheck(position)) then
+
                     pathtype = "Land"
                     path, reason, pathlength = PlatoonGenerateSafePathToLOUD( self, 'StageCountAttackPlannerToGoalLand', 'Land', position, Goal, 7500, 160)
                 end
                 
                 -- then try AMPHIB --
                 if not path then
-
-                    WaitTicks(1)
                     
                     pathtype = "Amphibious"
                     path, reason, pathlength = PlatoonGenerateSafePathToLOUD( self, 'StageCountAttackPlannerToGoalAmphib', 'Amphibious', position, Goal, 7500, 250)
                 end
+                
+                if path and pathlength > CurrentBestPathLength then
+                    if AttackPlanDialog then
+                        LOG( dialog.." Stagecount ".. StageCount + 1 .." discards "..v.Name.." "..pathtype.." path length is "..pathlength.." - too far")
+                    end
+                end
  
                 -- if we have a path and its closer to goal than the best so far
+                -- try to form a path between the currentpoint and the point we're reviewing
                 if path and ( pathlength < CurrentBestPathLength ) and not DestinationBetweenPoints( Goal, CurrentPoint, position ) then
 
                     -- try to make a LAND path first 
@@ -6913,25 +6906,25 @@ function CreateAttackPlan( self, enemyPosition )
                     if path then
 
                         if AttackPlanDialog then
-                            LOG( dialog.." Stagecount ".. StageCount+1 .." adding "..repr(v.Name).." at "..repr(position).." - "..pathtype.." goal path length "..repr(holdpathlength).." point path length "..repr(pointpathlength) )
+                            LOG( dialog.." Stagecount ".. StageCount+1 .." adding "..v.Name.." at "..repr(position).." - "..pathtype.." goal path length "..holdpathlength.." point path length "..pointpathlength )
                         end
 
                         counter = counter + 1
-                        positions[counter] = {Name = v.Name, Position = position, Pathvalue = holdpathlength, PathvalueCurrent = holdpathlength + pointpathlength, Type = pathtype, Path = LOUDCOPY(path) }
+                        positions[counter] = {Key = markerlistkey, Name = v.Name, Position = position, Pathvalue = holdpathlength, PathvalueCurrent = holdpathlength + pointpathlength, Type = pathtype, Path = LOUDCOPY(path) }
 
                         CurrentBestPathLength = holdpathlength
                     end
 
                 else
---[[                    
+
                     if AttackPlanDialog then
                     
                         if path and pathlength >= CurrentBestPathLength then
-                            LOG( dialog.." Stagecount ".. StageCount+1 .." "..pathtype.." path from "..repr(v.Name).." at "..repr(position).." to goal was "..pathlength)
+                            LOG( dialog.." Stagecount ".. StageCount+1 .." "..pathtype.." path from "..v.Name.." at "..repr(position).." to goal was "..pathlength)
                         end
 
                     end
---]]
+
                 end
 
             end
@@ -6959,7 +6952,7 @@ function CreateAttackPlan( self, enemyPosition )
                 else
 				
                     if AttackPlanDialog then
-                        LOG( dialog.." Stagecount ".. StageCount+1 .." could only find a marker at " .. math.floor(VDist3(positions[1].Position, CurrentPoint)) .. " from "..repr(CurrentPoint).." Max Distance is "..stagesize)
+                        LOG( dialog.." Stagecount ".. StageCount+1 .." could only find a marker at " .. LOUDFLOOR(VDist3(positions[1].Position, CurrentPoint)) .. " from "..repr(CurrentPoint).." Max Distance is "..stagesize)
                     end
 					
                     a = CurrentPoint[1] + positions[1].Position[1]
@@ -6980,7 +6973,7 @@ function CreateAttackPlan( self, enemyPosition )
                         LOG( dialog.." Stagecount ".. StageCount+1 .." Could not find a Land Node within 200 of resultposition "..repr(result).." using Water at 300")
                     end
 					
-                    fakeposition = AIGetMarkersAroundLocation( self, 'Water Path Node', result, 300)
+                    fakeposition = AIGetMarkersAroundLocation( self, 'Water Path Node', result, 300 + (ScenarioInfo.IMAPSize/2) )
                 else
                 
                     pathtype = "Land"
@@ -6988,13 +6981,12 @@ function CreateAttackPlan( self, enemyPosition )
                     
                     if not path then
                     
-                        WaitTicks(1)
-                    
                         pathtype = "Amphibious"
                         path, reason, pathlength = PlatoonGenerateSafePathToLOUD( self, 'StageCountFindFakeAmphib', 'Amphibious', CurrentPoint, landposition[1].Position, 7500, 250)
                     end
 				
-                    LOUDINSERT(positions, { Name = "FakeLAND", Position = landposition[1].Position, Pathvalue = pathlength, Type = pathtype, Path = path})
+                    --- create fakeLAND position ---
+                    LOUDINSERT(positions, { Name = landposition[1].Name, Position = landposition[1].Position, Pathvalue = pathlength, Type = pathtype, Path = path})
                 end
 
 				-- if no land marker could be found - try using a Naval marker
@@ -7008,23 +7000,26 @@ function CreateAttackPlan( self, enemyPosition )
                     path, reason, pathlength = PlatoonGenerateSafePathToLOUD( self, 'StageCountFindFakeNavalLand', 'Land', CurrentPoint, fakeposition[1].Position, 7500, 160)
                     
                     if not path then
-                    
-                        WaitTicks(1)
-                    
+
                         pathtype = "Amphibious"
                         path, reason, pathlength = PlatoonGenerateSafePathToLOUD( self, 'StageCountFindFakeNavalAmphib', 'Amphibious', CurrentPoint, fakeposition[1].Position, 7500, 250)
                     end
+                    
+                    if AttackPlanDialog then
+                        LOG( dialog.." StageCount ".. StageCount+1 .. " FakeNAVAL is "..repr(fakeposition[1]) )
+                    end
 
-                    LOUDINSERT(positions, {Name = "FakeNAVAL", Position = fakeposition[1].Position, Pathvalue = pathlength, Type = pathtype, Path = path})
+                    --- create fakeNAVAL position ---
+                    LOUDINSERT(positions, {Name = fakeposition[1].Name, Position = fakeposition[1].Position, Pathvalue = pathlength, Type = pathtype, Path = path})
                 end
             end
 
             LOUDSORT(positions, function(a,b) return a.PathvalueCurrent < b.PathvalueCurrent end )
-
-            --LOUDSORT(positions, function(a,b) return a.Pathvalue < b.Pathvalue end )
 			
 			-- make sure new point not same as previous - if it is - we're done
 			if positions[1] and (not table.equal( positions[1].Position, CurrentPoint )) then
+            
+                ---LOG( dialog.." positions[1] is "..repr(positions[1]))
 			
 				StageCount = StageCount + 1 
 
@@ -7032,12 +7027,19 @@ function CreateAttackPlan( self, enemyPosition )
 
 				CurrentPoint = LOUDCOPY(positions[1].Position)
                 CurrentPointDistance = VDist2(CurrentPoint[1],CurrentPoint[3], Goal[1],Goal[3])
-
-                if positions[1].Type == 'Land' then
                 
+                -- remove the marker from the markerlist (note: Fake positions won't have a Key)
+                if positions[1].Key then
+                    table.remove( markerlist, positions[1].Key )
+                end
+
+                --- form a path from the new point to the final goal and record the type of path required
+                if positions[1].Type == 'Land' then
                     pathtype = "Land"
                     path, reason, pathlength = PlatoonGenerateSafePathToLOUD( self, 'AttackPlannerToGoalLand', 'Land', CurrentPoint, Goal, 7500, 160 )
-                else
+                end
+                
+                if not path or positions[1].Type == 'Amphibious' then
                     pathtype = "Amphibious"
                     path, reason, pathlength = PlatoonGenerateSafePathToLOUD( self, 'AttackPlannerToGoalAmphib', 'Amphibious', CurrentPoint, Goal, 7500, 250 )
                 end
@@ -7045,29 +7047,27 @@ function CreateAttackPlan( self, enemyPosition )
                 if path then
 
                     CurrentPointDistance = pathlength
-            
+           
                     if AttackPlanDialog then
-                        LOG("*AI DEBUG "..self.Nickname.." AttackPlan Stagecount ".. StageCount .." selects "..positions[1].Name.." at "..repr(positions[1].Position).." type is "..repr(positions[1].Type) )
-                        LOG("*AI DEBUG "..self.Nickname.." AttackPlan Stagecount ".. StageCount .." path distance to goal is "..CurrentPointDistance)
+                        LOG("*AI DEBUG "..self.Nickname.." AttackPlan Stagecount ".. StageCount .." SELECTS "..positions[1].Name.." "..repr(positions[1].Position).." "..positions[1].Type.." goal path length is "..CurrentPointDistance)
                         LOG("*AI DEBUG "..self.Nickname.." AttackPlan Stagecount ".. StageCount .." ENDS ")
                     end
                     
                 else
                     if AttackPlanDialog then
-                        LOG("*AI DEBUG "..self.Nickname.." AttackPlan Stagecount ".. StageCount .." finds no path from "..repr(CurrentPoint).." to goal position "..repr(Goal))
+                        LOG("*AI DEBUG "..self.Nickname.." AttackPlan Stagecount ".. StageCount .." finds no "..pathtype.." path from "..repr(CurrentPoint).." to goal "..repr(Goal))
                     end
                 end
-
-                self.AttackPlan.Method = pathtype
-
+--[[
                 if self.AttackPlan.Method != pathtype then
                     
                     if AttackPlanDialog and pathtype != self.AttackPlan.Method then
                         LOG("*AI DEBUG "..self.Nickname.." AttackPlan Method changes from "..self.AttackPlan.Method.." to "..repr(pathtype) )                    
                     end
+                    
 
                 end
-				
+--]]				
 			else
 				GoalReached = true
 			end
