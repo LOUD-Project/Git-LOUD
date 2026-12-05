@@ -1665,73 +1665,65 @@ end
 function SetPrimarySeaAttackBase( aiBrain )
     
     if aiBrain.NumBasesNaval < 1 then
-
         aiBrain.PrimarySeaAttackBase = false
-        
         return
     end
  
     local AttackPlanDialog      = ScenarioInfo.AttackPlanDialog or false
+
     local dialog = "*AI DEBUG "..aiBrain.Nickname.." SetPrimarySeaAttackBase"
 
     while aiBrain.AttackPlan.Pending do
-    
-        if AttackPlanDialog then
-            LOG( dialog.." waiting for 21 ticks on tick "..GetGameTick())
-        end
-
         WaitTicks(21)
-    end
-    
-    if AttackPlanDialog then
-        LOG( dialog.." begins on tick "..GetGameTick())
     end
    
     local GetClosestPathNode    = import('/lua/ai/aiattackutilities.lua').GetClosestPathNodeInRadiusByLayer
+    
+    local pathingtype = 'Water'
 
     -- clear existing base reference if it's no longer active
     if not aiBrain.BuilderManagers[aiBrain.PrimarySeaAttackBase].EngineerManager.Active then
         aiBrain.PrimarySeaAttackBase = false
         aiBrain.PrimarySeaAttackBaseDistance = 99999
     end
-    
-    local PlatoonGenerateSafePathToLOUD = import('/lua/platoon.lua').Platoon.PlatoonGenerateSafePathToLOUD
 
     if aiBrain.AttackPlan.Goal then
+    
+        local PlatoonGenerateSafePathToLOUD = import('/lua/platoon.lua').Platoon.PlatoonGenerateSafePathToLOUD
 
         -- this is almost always a land position so it's not really valid for the sea attack base
-        -- perhaps we should locate the closest naval path marker to this position (within 300 rather than default 250)
-        local reason, goal, distance = GetClosestPathNode( aiBrain.AttackPlan.Goal,'Water', 300 )
+        -- locate the closest water path marker to this position (within 300+ based on map size)
+        local reason, goal, distance = GetClosestPathNode( aiBrain.AttackPlan.Goal, pathingtype, 300 + (ScenarioInfo.IMAPSize/2) )
         
         if not goal then
         
             if AttackPlanDialog then
-                LOG( dialog.." fails to find WATER node at 300 - closest is "..distance.." trying AMPHIBIOUS")
+                LOG( dialog.." fails to find WATER node at "..repr(300 + (ScenarioInfo.IMAPSize/2)).." - closest is "..distance.." trying AMPHIBIOUS")
+                pathingtype = 'Amphibious'
             end
             
-            reason, goal, distance = GetClosestPathNode( aiBrain.AttackPlan.Goal,'Amphibious')
+            reason, goal, distance = GetClosestPathNode( aiBrain.AttackPlan.Goal, pathingtype )
         end
 
         if AttackPlanDialog then    
-            LOG( dialog.." Goal is "..repr(goal).." on tick "..GetGameTick())
+            LOG( dialog.." Goal is "..repr(goal).." with "..pathingtype.." path on tick "..GetGameTick())
         end
         
         local Bases = {}
 		local counter = 0
         
-        local path, pathlength
-        local Primary
+        local path, pathlength, Primary
        
         local currentgoaldistance = aiBrain.PrimarySeaAttackBaseDistance or 99999       -- default in case current primary doesn't exist --
 
 		-- make a table of all sea bases
         for k,v in aiBrain.BuilderManagers do
-
-            if AttackPlanDialog and v.BaseType == "Sea" then
-                LOG( dialog.." assessing "..repr(v.BaseName).." on tick "..GetGameTick())
-            end
 		
 			if v.EngineerManager.Active and v.BaseType == "Sea" then
+
+                if AttackPlanDialog then
+                    LOG( dialog.." assessing "..repr(v.BaseName).." on tick "..GetGameTick())
+                end
             
                 path = false
                 pathlength = 0
@@ -1741,10 +1733,10 @@ function SetPrimarySeaAttackBase( aiBrain )
                 end
 			
 				-- here is the distance calculation based on Water movement
-                path,reason,pathlength = PlatoonGenerateSafePathToLOUD( aiBrain, 'FindPrimarySeaAttackPlanner'..v.BaseName, 'Water', v.Position, goal, 10000, 256)
+                path,reason,pathlength = PlatoonGenerateSafePathToLOUD( aiBrain, 'FindPrimarySeaAttackPlanner'..v.BaseName, pathingtype, v.Position, goal, 10000, 256)
 
                 if AttackPlanDialog then
-                    LOG( dialog.." using path "..repr(path).." on tick "..GetGameTick())
+                    LOG( dialog.." using "..pathingtype.." path "..repr(path).." on tick "..GetGameTick())
                 end
 
                 if path then
@@ -1755,12 +1747,7 @@ function SetPrimarySeaAttackBase( aiBrain )
                 
                     Bases[counter+1] = { BaseName = v.BaseName, Distance = pathlength, Position = v.Position, Reason = reason }
                     counter = counter + 1
-
-                --else
-                
-                  --  Bases[counter+1] = { BaseName = v.BaseName, Distance = VDist3(v.Position, goal) + 500, Position = v.Position, Reason = reason }
-                  --  counter = counter + 1
-                    
+ 
                 end
 
                 if v.BaseName == aiBrain.PrimarySeaAttackBase then
@@ -1769,16 +1756,6 @@ function SetPrimarySeaAttackBase( aiBrain )
 
                 end
 			end
-        end
-        
-        if counter == 0 then
-
-            aiBrain.PrimarySeaAttackBase = false
-            aiBrain.PrimarySeaAttackBaseDistance = 99999        
-
-            LOG( dialog.." has NO CHOICES for Primary Sea Attack Base on tick "..GetGameTick())
-
-            return
         end
     
         if AttackPlanDialog then
@@ -1791,6 +1768,11 @@ function SetPrimarySeaAttackBase( aiBrain )
             if aiBrain.LastPrimarySeaAttackBase then
                 LOG("*AI DEBUG "..aiBrain.Nickname.." AttackPlan Previous Primary Sea Attack Base is "..repr(aiBrain.LastPrimarySeaAttackBase))
             end
+        end
+        
+        if counter < 1 then
+            LOG( dialog.." no choices for Primary Sea Attack Base - no change - on tick "..GetGameTick())
+            return
         end
 
 		-- sort them by shortest path distance to goal
