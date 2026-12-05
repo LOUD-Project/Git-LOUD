@@ -1178,6 +1178,9 @@ function CreateUI(over, exitBehavior, useSteam)
         gameList._tabs[2]:OnClick()
     end)
 
-    InternalStartSteamDiscoveryService()
+    -- only present in the Steam executable
+    if rawget(_G, 'InternalStartSteamDiscoveryService') then
+        InternalStartSteamDiscoveryService()
+    end
 
 end
