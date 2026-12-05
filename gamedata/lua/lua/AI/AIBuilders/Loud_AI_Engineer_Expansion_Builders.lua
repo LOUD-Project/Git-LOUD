@@ -6,7 +6,8 @@ local TBC   = '/lua/editor/ThreatBuildConditions.lua'
 local UCBC  = '/lua/editor/UnitCountBuildConditions.lua'
 local LUTL  = '/lua/loudutilities.lua'
 
-local AIGetMarkerLocations = import('/lua/ai/aiutilities.lua').AIGetMarkerLocations
+local AIGetMarkerLocations          = import('/lua/ai/aiutilities.lua').AIGetMarkerLocations
+local AIGetMarkersAroundLocation    = import('/lua/ai/AIUtilities.lua').AIGetMarkersAroundLocation
 
 local GetArmyUnitCap        = GetArmyUnitCap
 local GetArmyUnitCostTotal  = GetArmyUnitCostTotal
@@ -16,6 +17,8 @@ local STRUCTURE     = categories.STRUCTURE
 
 local TECH1         = categories.TECH1
 local TECH3         = categories.TECH3
+
+local LOUDGETN      = table.getn
 
 local AboveUnitCap65 = function( self,aiBrain )
 	
@@ -650,36 +653,33 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval Base', BuildersT
             if (ScenarioInfo.size[1] < 2048 or ScenarioInfo.size[2] < 2048)	then
                 return 0, false
             end
+            
+            if LOUDGETN( AIGetMarkersAroundLocation( aiBrain, 'Naval Area', manager.Location, 800 )) < 1 then
+                return 0, false
+            end
+            
+            if aiBrain.BaseExpansionUnderway then
+                return 12, true
+            end
  
-            if aiBrain.NumBasesNaval < 1 then
-    
-                -- this just checks if there are any Naval Area markers on the map
-                if ScenarioInfo['Naval Area'][1] then
-                    return 999, false
-                else
-                    return 10, true
-                end
-        
+            if aiBrain.NumBasesNaval > 0 then
+                return 11, true
             end
 
             if GetArmyUnitCostTotal(aiBrain.ArmyIndex) / GetArmyUnitCap(aiBrain.ArmyIndex) > .65 then
                 return 10, true
             end
 
-            return 10, true		
+            return self.OldPriority or self.Priority, true
         
         end,
         
         BuilderConditions = {
-			{ UCBC, 'IsBaseExpansionUnderway', {false} },
-
 			{ EBC, 'MassToFactoryRatioBaseCheck', { 'LocationType', 1.015, 1.015 } },
-      
-            { UCBC, 'UnitsGreaterAtLocation', { 'LocationType', 2, FACTORY * STRUCTURE}},
 			
 			{ TBC, 'ThreatFurtherThan', { 'LocationType', 725, 'Economy', 500 }},
 			
-            { UCBC, 'NavalAreaForExpansion', { 'LocationType', 725, -250, 60, 2, 'AntiSurface' } },
+            { UCBC, 'NavalAreaForExpansion', { 'LocationType', 800, -250, 60, 2, 'AntiSurface' } },
         },
 		
         BuilderType = { 'T2','T3' },
@@ -694,7 +694,7 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval Base', BuildersT
 				RallyPointRadius = 46,
 				
                 NearMarkerType = 'Naval Area',
-                LocationRadius = 725,
+                LocationRadius = 800,
 				
                 ThreatMax = 60,
                 ThreatRings = 2,
@@ -721,28 +721,27 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval Base', BuildersT
             if (ScenarioInfo.size[1] > 1024 or ScenarioInfo.size[2] > 1024)	then
                 return 0, false
             end
- 
-            if aiBrain.NumBasesNaval < 1 then
-    
-                -- this just checks if there are any Naval Area markers on the map
-                if ScenarioInfo['Naval Area'][1] then
-                    return 999, false
-                else
-                    return 0, false
-                end
-        
+
+            if LOUDGETN( AIGetMarkersAroundLocation( aiBrain, 'Naval Area', manager.Location, 600 )) < 1 then
+                return 0, false
+            end
+            
+            if aiBrain.BaseExpansionUnderway then
+                return 12, true
+            end
+  
+            if aiBrain.NumBasesNaval > 0 then
+                return 11, true
             end
 
             if GetArmyUnitCostTotal(aiBrain.ArmyIndex) / GetArmyUnitCap(aiBrain.ArmyIndex) > .65 then
                 return 10, true
             end
- 
-            return 10, true		
+
+            return self.OldPriority or self.Priority, true
         end,
 
         BuilderConditions = {
-
-			{ UCBC, 'IsBaseExpansionUnderway', {false} },
 
 			{ EBC, 'GreaterThanEconStorageCurrent', { 250, 2500 }},
 
@@ -794,8 +793,6 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval Base', BuildersT
         BuilderConditions = {
 
             { EBC, 'GreaterThanEconEnergyStorageCurrent', { 2500 }},
-
-			{ UCBC, 'IsBaseExpansionUnderway', {false} },
 			
 			{ TBC, 'ThreatFurtherThan', { 'LocationType', 725, 'Economy', 500 }},
 
@@ -814,7 +811,7 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval Base', BuildersT
 				RallyPointRadius = 46,
 				
                 NearMarkerType = 'Naval Area',
-                LocationRadius = 725,
+                LocationRadius = 800,
 				
                 ThreatMax = 60,
                 ThreatRings = 2,
@@ -838,7 +835,11 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval Base', BuildersT
         Priority = 999,
 
         PriorityFunction = function( self, aiBrain, unit, manager )
-	
+            
+            if LOUDGETN( import('/lua/ai/AIUtilities.lua').AIGetMarkersAroundLocation( aiBrain, 'Naval Area', manager.Location, 800 )) < 1 then
+                return 0, false
+            end
+ 	
             if aiBrain.CycleTime > 900 or aiBrain.EnemyBaseNear then
                 return 0, false
             end
@@ -856,8 +857,6 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval Base', BuildersT
         end,
 
         BuilderConditions = {
-            
-			{ UCBC, 'IsBaseExpansionUnderway', {false} },
 			
 			{ TBC, 'ThreatFurtherThan', { 'LocationType', 725, 'Economy', 500 }},
 
@@ -876,7 +875,7 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval Base', BuildersT
 				RallyPointRadius = 46,
 				
                 NearMarkerType = 'Naval Area',
-                LocationRadius = 725,
+                LocationRadius = 800,
 				
                 ThreatMax = 60,
                 ThreatRings = 1,
@@ -959,11 +958,7 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval DP', BuildersTyp
         Priority = 750,
 
         PriorityFunction = function( self, aiBrain, unit, manager )
-	
-            if GetArmyUnitCostTotal(aiBrain.ArmyIndex) / GetArmyUnitCap(aiBrain.ArmyIndex) > .80 then
-                return 10, true
-            end
-        
+  
             if table.getn( AIGetMarkerLocations('Naval Defensive Point') ) < 1 then
                 return 0, false
             end
@@ -971,8 +966,8 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval DP', BuildersTyp
             if not aiBrain.AttackPlan.Goal then
                 return 11, true
             end
-            
-            if not import('/lua/ai/aiattackutilities.lua').GetClosestPathNodeInRadiusByLayer( aiBrain.AttackPlan.Goal, 'Water', 600 ) then
+	
+            if GetArmyUnitCostTotal(aiBrain.ArmyIndex) / GetArmyUnitCap(aiBrain.ArmyIndex) > .80 then
                 return 12, true
             end
             
@@ -995,7 +990,7 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval DP', BuildersTyp
             
 			{ UCBC, 'FactoryGreaterAtLocation', { 'LocationType', 1, FACTORY - TECH1 }},
             
-			{ UCBC, 'NavalDPforExpansion', { 'LocationType', 1600, -999999, 65, 0, 'AntiSurface' }},
+			{ UCBC, 'NavalDPforExpansion', { 'LocationType', 1200, -999999, 65, 0, 'AntiSurface' }},
         },
 		
         BuilderType = { 'T1','T2','T3' },
@@ -1010,7 +1005,7 @@ BuilderGroup {BuilderGroupName = 'Engineer Construction - Naval DP', BuildersTyp
 
                 NearMarkerType = 'Naval Defensive Point',
 				
-                LocationRadius = 1600,
+                LocationRadius = 1200,
 				
                 MarkerUnitCategory = 'OVERLAYSONAR SONAR INTELLIGENCE -AIR',
                 MarkerRadius = 60,

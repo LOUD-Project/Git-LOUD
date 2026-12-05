@@ -804,7 +804,7 @@ function AIFindNavalDefensivePointForDP( aiBrain, locationType, radius, tMin, tM
 		
 					if test_distance < minimum_baserange then
                     
-                        LOG("*AI DEBUG "..aiBrain.Nickname.." removed "..repr(name).." for minimum range to existing base "..repr(basename).." at "..VDist3( base.Position, position ) )
+                        ---LOG("*AI DEBUG "..aiBrain.Nickname.." removed "..repr(name).." for minimum range to existing base "..repr(basename).." at "..VDist3( base.Position, position ) )
 
 						removed = true
 						break
@@ -820,7 +820,7 @@ function AIFindNavalDefensivePointForDP( aiBrain, locationType, radius, tMin, tM
 
                         if test_distance > test_range then  --- if new marker further than existing Primary
                     
-                            LOG("AI DEBUG "..aiBrain.Nickname.." removed "..repr(name).." at range "..test_distance.." >> than primary "..PrimaryBase.." range "..test_range )
+                            ---LOG("AI DEBUG "..aiBrain.Nickname.." removed "..repr(name).." at range "..test_distance.." >> than primary "..PrimaryBase.." range "..test_range )
 
                             removed = true
                             break
