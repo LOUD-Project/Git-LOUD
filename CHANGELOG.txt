@@ -1,3 +1,37 @@
+### Release 12-06-2026
+
+LUA 8.26
+UNITS 8.05
+SupremePatchManager 
+Map - Barrier Islands (4v4 and 8v4)
+
+- discovered that 'GetDirectionInDegrees' reports 0 degress as WEST, and not NORTH, as one might think - impacts base orientations
+
+- addition of SupremePatchManager.EXE in LOUD folder (courtesy Paul Mertens)
+    -- this small program, which may trigger a MS AV warning, will patch your main EXE to allow the proper use of the 4GB workspace
+    -- permits the running of games with upto 20k units, without RAM crash
+    -- is completely compatible with players that don't use this
+    -- has no impact on overall performance, this merely allows proper and full use, of the 4GB RAM workspace.
+
+- a number of refreshed/repaired/improved functions (courtesy Paul Mertens)
+    --  ACT reworked to refresh existing buffs rather than removing and then re-instating buffs with new values
+    --  map previews in lobby causing small memory leak
+    --  revised how upvalues are handled in the engineer function WatchForNotBuilding()
+    --  refresh the builders task list when a job has it's priority set
+    --  improved memory/garbage allocations in several busy functions
+    --  fix for 'dead' factories persisting after death
+    --  extra engineer counting, above cap check, in high resource, and high unit cap scenarios
+    --  fixed use of global value in NavalScoutingAI, AmphibForceAI, NavalBombardAI
+    --  properly locate 'unfinished' structures so that they can be assisted to completion
+    --  fix for hydrocarbon adjacency check when NOT using Integrated Storage
+    --  removal of unused UI dialogs
+    --  and MANY more (too many to list) please refer to the Github for more details
+    
+- AI Debug option 'Show Attack Plans' now highlights the pathing types (Land or Amphibious) with color
+- Continued refinement of the Attack Planner, with the ability to create 'fake' base positions when no marker can be found
+- refined range parameters for location of Naval Bases
+
+
 ### Release 11-24-2026
 
 LUA 8.25
