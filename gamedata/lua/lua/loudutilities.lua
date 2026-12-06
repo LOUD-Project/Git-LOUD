@@ -6361,7 +6361,8 @@ function AIPickEnemyLogic( self, brainbool )
     -- this will help keep him focused upon what he's already achieved
     -- rather than just switching to a stronger opponent
     
-    local AttackPlanDialog = ScenarioInfo.AttackPlanDialog or false
+    local AttackPlanDialog = ScenarioInfo.AttackPlanDialog or falsetrue
+    local dialog = "*AI DEBUG "..self.Nickname.." ENEMY SELECTION "
 
     local testposition = self.BuilderManagers['MAIN'].Position or self:GetStartVector3f()
 
@@ -6371,13 +6372,14 @@ function AIPickEnemyLogic( self, brainbool )
 	local IsEnemy                   = IsEnemy
    
     local LOUDSORT  = LOUDSORT
-    local MATHEXP   = math.exp
+    local MATHPOW   = math.pow
     local VDist3    = VDist3
 
     local armyStrengthTable = {}
     local Brains            = ArmyBrains
     local findEnemy         = false
     local IMAPRadius        = ScenarioInfo.IMAPRadius
+    local MapMax            = LOUDFLOOR(self.dist_comp)
     local selfIndex         = self.ArmyIndex
 
     --- we now watch for Commander threat
@@ -6387,13 +6389,13 @@ function AIPickEnemyLogic( self, brainbool )
         threattypes = {'StructuresNotMex','Land','Naval','Commander','Economy'}
     end
     
-    local armyindex, counter, currenemy, distance, insertTable, key, threats, threatWeight, unitPos, units, x1, x2, x3
+    local counter, distance, key, threats, threatWeight, threatResult, unitPos, units, x1, x3
 
     -- this table will hold the summed threat for specific positions
-    insertTable = {}
+    local insertTable = {}
 
     if AttackPlanDialog then
-        LOG("*AI DEBUG "..self.Nickname.." AttackPlan selecting enemies at "..GetGameTick() )
+        LOG( dialog.." on tick "..GetGameTick() )
     end
 
     for _,threattype in threattypes do
@@ -6402,7 +6404,7 @@ function AIPickEnemyLogic( self, brainbool )
 
         if AttackPlanDialog then
             if threats[1] then
-                LOG("*AI DEBUG "..self.Nickname.." raw "..repr(threattype).." threats are "..repr(threats))
+                LOG( dialog.." raw "..repr(threattype).." threats are "..repr(threats))
             end
         end
 
@@ -6414,12 +6416,16 @@ function AIPickEnemyLogic( self, brainbool )
             if data[3] > 20 then
 
                 -- closer targets are worth more
-                distance = VDist3( testposition, {data[1],0,data[2]} )
+                distance = LOUDFLOOR(VDist3( testposition, {data[1],0,data[2]} ))
 
                 -- adjust result against maximum possible distance on this map
-                threatWeight = (self.dist_comp / distance ) - 1
+                threatWeight = MATHPOW(( MapMax / distance ),2) - 1
 
-                threatWeight = LOUDFLOOR(threatWeight * data[3])
+                threatResult = LOUDFLOOR(threatWeight * data[3])
+                
+                if AttackPlanDialog then
+                    LOG( dialog.." threat of "..data[3].." at "..distance.." - max is "..MapMax.." mult is "..threatWeight.." Result is "..threatResult )
+                end
 
                 key = tostring(data[1])..","..tostring(data[2])
 
@@ -6427,12 +6433,10 @@ function AIPickEnemyLogic( self, brainbool )
                     insertTable[key] = { Position = { data[1],0,data[2] }, Strength = 0 }
                 end
 
-                insertTable[key].Strength = insertTable[key].Strength + threatWeight
+                insertTable[key].Strength = insertTable[key].Strength + threatResult
             end
         end
     end
-
-    currenemy = self:GetCurrentEnemy()
 
 	if self.DrawPlanThread then 
 		
@@ -6444,7 +6448,7 @@ function AIPickEnemyLogic( self, brainbool )
     LOUDSORT( insertTable, function(a,b) return a.Strength > b.Strength end )
 
     if AttackPlanDialog then
-        LOG("*AI DEBUG "..self.Nickname.." sorted threats are "..repr(insertTable))
+        LOG( dialog.." sorted threats are "..repr(insertTable))
     end
 
     findEnemy = true
@@ -6473,7 +6477,7 @@ function AIPickEnemyLogic( self, brainbool )
 			units, counter = GetEnemyUnitsInRect( self, enemyPosition[1] - IMAPRadius, enemyPosition[3] - IMAPRadius, enemyPosition[1] + IMAPRadius, enemyPosition[3] + IMAPRadius)
 
             if AttackPlanDialog then
-                LOG("*AI DEBUG "..self.Nickname.." there are "..counter.." enemy units in IMAP radius of highest threat strength")
+                LOG( dialog.." there are "..counter.." enemy units in IMAP radius of highest threat strength")
             end
 
             if units then
@@ -6509,7 +6513,7 @@ function AIPickEnemyLogic( self, brainbool )
                 newPosition = { x1,0,x3 }
 
                 if AttackPlanDialog then
-                    LOG("*AI DEBUG "..self.Nickname.." Strength Position "..repr(enemyPosition).." averaged "..repr(newPosition) )                
+                    LOG( dialog.." Strength Position "..repr(enemyPosition).." averaged "..repr(newPosition) )                
                 end
 
                 -- If we don't have an enemy or it's different than the one we already have
@@ -6529,7 +6533,7 @@ function AIPickEnemyLogic( self, brainbool )
                 if self.CurrentEnemyIndex and ( (not self.AttackPlanGoal) or VDist3(self.AttackPlan.Goal, newPosition) > 100 ) then
 
                     if AttackPlanDialog then
-                        LOG("*AI DEBUG "..self.Nickname.." ENEMY selected is "..enemy.Nickname )
+                        LOG( dialog.." ENEMY selected is "..enemy.Nickname )
                     end
                     -- create a new attack plan
                     self:ForkThread( CreateAttackPlan, newPosition)
