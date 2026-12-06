@@ -1,3 +1,6 @@
+-- NOTE:  SupremePatchManager needs to be moved into the LOUD folder (one level up) in order to be used
+-- at present, I was only able to deploy it into the DOC folder, and it won't function in that folder
+
 ### Release 12-06-2026
 
 LUA 8.26
