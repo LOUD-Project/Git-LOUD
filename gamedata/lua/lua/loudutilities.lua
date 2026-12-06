@@ -6361,7 +6361,7 @@ function AIPickEnemyLogic( self, brainbool )
     -- this will help keep him focused upon what he's already achieved
     -- rather than just switching to a stronger opponent
     
-    local AttackPlanDialog = ScenarioInfo.AttackPlanDialog or falsetrue
+    local AttackPlanDialog = ScenarioInfo.AttackPlanDialog or false
     local dialog = "*AI DEBUG "..self.Nickname.." ENEMY SELECTION "
 
     local testposition = self.BuilderManagers['MAIN'].Position or self:GetStartVector3f()
