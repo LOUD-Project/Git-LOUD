@@ -1094,9 +1094,17 @@ function ReturnTransportsToPool( aiBrain, units, move )
                 end
 
                 unitposition = v:GetPosition()
+                
+                if aiBrain.BrainType != 'Human' then
 
-                -- only return transports to active bases with AIRPADS
-                baseposition = import('/lua/loudutilities.lua').AIFindClosestBuilderManagerPosition( aiBrain, unitposition, categories.AIRSTAGINGPLATFORM )
+                    -- only return transports to active bases with AIRPADS
+                    baseposition = import('/lua/loudutilities.lua').AIFindClosestBuilderManagerPosition( aiBrain, unitposition, categories.AIRSTAGINGPLATFORM )
+                    
+                else
+                
+                    baseposition = v:GetPosition()
+                    
+                end
                 
                 local airpad = GetClosestAirpad( aiBrain, baseposition )
 
@@ -1109,7 +1117,7 @@ function ReturnTransportsToPool( aiBrain, units, move )
                 IssueClearCommands( {v} )
 
                 -- get a path and issue move
-                if VDist3( baseposition, unitposition ) > 100 then
+                if aiBrain.BrainType != 'Human' and VDist3( baseposition, unitposition ) > 100 then
 
                     safePath, reason = returnpool.PlatoonGenerateSafePathToLOUD(aiBrain, returnpool, 'Air', unitposition, baseposition, 20, 256)
 

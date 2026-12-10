@@ -66,6 +66,7 @@ local RemoveBuff    = import('/lua/sim/buff.lua').RemoveBuff
 
 local AssignTransportToPool     = import('/lua/ai/transportutilities.lua').AssignTransportToPool
 local ProcessAirUnits           = import('/lua/loudutilities.lua').ProcessAirUnits
+local AirUnitRefitThread        = import('/lua/loudutilities.lua').AirUnitRefitThread
 local ReturnTransportsToPool    = import('/lua/ai/transportutilities.lua').ReturnTransportsToPool
 
 local LOUDCOPY  = table.copy
@@ -4338,8 +4339,10 @@ AirUnit = Class(MobileUnit) {
 
 	--- fires when the unit fuel falls below the trigger threshold ?
     OnRunOutOfFuel = function(self)
+    
+        local aiBrain = self:GetAIBrain()
         
-        --LOG("*AI DEBUG AirUnit OnRunOutOfFuel")
+        --LOG("*AI DEBUG "..aiBrain.Nickname.." AirUnit "..self.Sync.id.." OnRunOutOfFuel")
 
         self:DoUnitCallbacks('OnRunOutOfFuel')
 
@@ -4350,11 +4353,17 @@ AirUnit = Class(MobileUnit) {
 		if self.TopSpeedEffectsBag then
 			self:DestroyTopSpeedEffects()
 		end
-
+        
+        if aiBrain.BrainType == 'Human' then
+            self:ForkThread( AirUnitRefitThread, aiBrain )
+        end
+        
         self.HasFuel = false
     end,
 
 	--- fires when the unit fuel is above the trigger threshold ?
+    --- NO - it fires whenever the unit gets ANY amount of fuel
+    --- this can cause it to bounce between having and out of fuel
     OnGotFuel = function(self)
 
 		if HasBuff( self,'OutOfFuel') then

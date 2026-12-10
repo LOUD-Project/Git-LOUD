@@ -252,16 +252,16 @@ function BaseInPlayableArea( aiBrain, managerposition )
 end
 
 -- This routine returns the location of the closest base that has engineers or NON-NAVAL factories
-function AIFindClosestBuilderManagerPosition( aiBrain, position, requiredcat)
+function AIFindClosestBuilderManagerPosition( aiBrain, position, requiredcat, RefitDialog)
 
     local BM = aiBrain.BuilderManagers or false
-    
-    if not BM then
-        return position
-    end
-    
-    local distance = 9999999
+
 	local closest = false
+    local distance = 9999999    
+
+    if not BM then
+        return false
+    end
 
     local VDist2Sq = VDist2Sq
 
@@ -271,11 +271,11 @@ function AIFindClosestBuilderManagerPosition( aiBrain, position, requiredcat)
         
             if not requiredcat then
 		
-                if v.EngineerManager.EngineerList.Count > 0 or EntityCategoryCount( NAVALFAC, v.FactoryManager.FactoryList ) > 0 then
+                if v.EngineerManager.EngineerList.Count > 0 or EntityCategoryCount( FACTORY - NAVAL, v.FactoryManager.FactoryList ) > 0 then
 			
                     if VDist2Sq( position[1],position[3], v.Position[1],v.Position[3] ) <= distance then
                         distance = VDist2Sq( position[1],position[3], v.Position[1],v.Position[3] )
-                        closest = v.Position
+                        closest = LOUDCOPY(v.Position)
                     end
                 end
                 
@@ -283,12 +283,12 @@ function AIFindClosestBuilderManagerPosition( aiBrain, position, requiredcat)
 
                 -- ignore bases with active alerts
                 if v.EngineerManager.BaseMonitor.ActiveAlerts < 1 then
-            
-                    if LOUDGETN( GetUnitsAroundPoint( aiBrain, requiredcat, v.Position, v.Radius, 'Ally' )) > 0 then
+
+                    if LOUDGETN( GetOwnUnitsAroundPoint( aiBrain, requiredcat, v.Position, v.Radius )) > 0 then
 
                         if VDist2Sq( position[1],position[3], v.Position[1],v.Position[3] ) <= distance then
                             distance = VDist2Sq( position[1],position[3], v.Position[1],v.Position[3] )
-                            closest = v.Position
+                            closest = LOUDCOPY(v.Position)
                         end
                     end
                 end
@@ -298,14 +298,21 @@ function AIFindClosestBuilderManagerPosition( aiBrain, position, requiredcat)
     
     -- if there was a category requirement and we could not locate it - just use closest
     if requiredcat and not closest then
-    
-        return AIFindClosestBuilderManagerPosition( aiBrain, position)
-        
+        closest = AIFindClosestBuilderManagerPosition( aiBrain, position, false)
     end
     
     if not closest then
-        LOG("*AI DEBUG "..aiBrain.Nickname.." cant find closest base from "..repr(position) )
-        return position
+
+        if RefitDialog then
+            LOG("*AI DEBUG "..aiBrain.Nickname.." cant find closest base from "..repr(position))
+        end
+
+        return false
+    else
+        
+        if RefitDialog then
+            LOG("*AI DEBUG "..aiBrain.Nickname.." fails to find base with airpad - found base only at "..repr(closest))
+        end
     end
 
     return closest
@@ -315,10 +322,11 @@ end
 -- a bit different in that it can filter FOR naval bases or filter OUT naval bases
 function FindClosestBaseName( aiBrain, position, allownavalbases, onlynavalbases)
 
-    local distance = 99999999
 	local closest = false
-    
+    local distance = 99999999
+
     local BM = aiBrain.BuilderManagers
+
     local VDist2 = VDist2
 	
     for k,v in BM do
@@ -335,8 +343,12 @@ function FindClosestBaseName( aiBrain, position, allownavalbases, onlynavalbases
 			end
 		end
     end
-
-    return closest, distance
+    
+    if closest then
+        return closest, distance
+    else
+        return false, 0
+    end
 end
 
 
@@ -2181,15 +2193,15 @@ function ProcessAirUnits( unit, aiBrain )
 
 	if (not unit.Dead) and (not IsBeingBuilt(unit)) then
     
-        --LOG("*AI DEBUG Unit is "..repr(unit.BlueprintID).." GetFuel is "..GetFuelRatio(unit) )
+        --LOG("*AI DEBUG "..aiBrain.Nickname.." ProcessAirUnit "..unit.Sync.id.." "..repr(unit.BlueprintID).." GetFuel is "..GetFuelRatio(unit) )
 
 		if ( GetFuelRatio(unit) > -1 and GetFuelRatio(unit) < .75 ) or unit:GetHealthPercent() < .80 then
 
-            if not unit.InRefit then
+            if not unit.InRefit == true then
             
                 if unit.RefitThread then
                 
-                    LOG("*AI DEBUG "..aiBrain.Nickname.." Unit "..unit.Sync.id.." killing existing refit thread")
+                    --LOG("*AI DEBUG "..aiBrain.Nickname.." ProcessAirUnit "..unit.Sync.id.." killing existing refit thread")
                     
                     KillThread(unit.RefitThread)
                     
@@ -2216,8 +2228,14 @@ end
 -- and then turn them over to the RefuelPool
 function AirUnitRefitThread( unit, aiBrain )
 
-    local PlatoonDialog = ScenarioInfo.PlatoonDialog
+    local PlatoonDialog = ScenarioInfo.PlatoonDialog or false
     local RefitDialog   = false
+
+    local dialog = "*AI DEBUG "..aiBrain.Nickname.." AirRefit "
+    
+    --if aiBrain.BrainType != 'Human' then
+      --  RefitDialog = false
+    --end
 
     if unit.Dead then
         return
@@ -2225,7 +2243,6 @@ function AirUnitRefitThread( unit, aiBrain )
 
     local GetFuelRatio      = GetFuelRatio
     local GetHealthPercent  = unit.GetHealthPercent
-    local GetCurrentUnits   = GetCurrentUnits
 
     local LOUDCOPY  = LOUDCOPY
     local LOUDSORT  = LOUDSORT
@@ -2240,28 +2257,27 @@ function AirUnitRefitThread( unit, aiBrain )
         WaitTicks(9)
     end
 
-	local ident, returnpool, unitPos
-	local airpad, closestairpad, reason, safePath
+	local airpad, closestairpad, filter, ident, plats, returnpool, safePath, unitPos
+    
+    filter = AIRPADS
+
+    if LOUDENTITY( categories.TRANSPORTFOCUS, unit) then
+        filter = AIRPADS-TECH1
+    end
  
-    local function GetClosestAirpad( aiBrain, unitPos )
+    local function GetClosestAirpad( unitPos, filter )
 
         --- limit to airpads within 40k
-        local plats = GetOwnUnitsAroundPoint( aiBrain, AIRPADS, unitPos, 2048 )
-
-        --- if transport - filter out the T1 airpads
-        if LOUDENTITY( categories.TRANSPORTFOCUS, unit) then
-            plats = EntityCategoryFilterDown(AIRPADS - TECH1, plats )
-        end
+        plats = GetOwnUnitsAroundPoint( aiBrain, filter, unitPos, 2048 )
 
 		if plats[1] then
 
             LOUDSORT( plats, function(a,b) local VDist3Sq = VDist3Sq return VDist3Sq(GetPosition(a),unitPos) < VDist3Sq(GetPosition(b),unitPos) end )
-
-            return GetPosition(plats[1]), plats[1]
-        else
-        
-            return false, false
+            
+            return plats[1]
         end
+
+        return false
     end
 
 	-- if not dead 
@@ -2284,6 +2300,8 @@ function AirUnitRefitThread( unit, aiBrain )
             end
 
             AssignUnitsToPlatoon( aiBrain, returnpool, {unit}, 'Support', '')
+            
+            IssueClearCommands( {unit} )
 
             unit:MarkWeaponsOnTransport(unit, true)     --- prevent targetlock, dr and merge
         end
@@ -2293,12 +2311,26 @@ function AirUnitRefitThread( unit, aiBrain )
             unitPos = LOUDCOPY(GetPosition(unit))
             
             -- closest base with an airpad
-            closestairpad, airpad = import('/lua/loudutilities.lua').AIFindClosestBuilderManagerPosition( aiBrain, unitPos, categories.AIRSTAGINGPLATFORM )
+            closestairpad = AIFindClosestBuilderManagerPosition( aiBrain, unitPos, AIRPADS, RefitDialog )
 
             -- otherwise just closest base
             if not closestairpad then
-                closestairpad = FindClosestBaseName( aiBrain, unitPos, true, false)
-                closestairpad = aiBrain.BuilderManagers[closestairpad].Position
+                
+                closestairpad = FindClosestBaseName( aiBrain, unitPos, false, false)
+                
+                if closestairpad then
+                    closestairpad = aiBrain.BuilderManagers[closestairpad].Position
+                else
+                    -- otherwise just find the closest airpad 
+                    closestairpad = GetClosestAirpad( unitPos, filter )
+                    
+                    if not closestairpad then
+                        -- if there are no bases and no airpads - start position
+                        closestairpad = aiBrain:GetStartVector3f()
+                    else
+                        closestairpad = LOUDCOPY(closestairpad.CachePosition)
+                    end
+                end
             end
 
 			if closestairpad then
@@ -2308,26 +2340,20 @@ function AirUnitRefitThread( unit, aiBrain )
                 IssueClearCommands( {unit} )
 
                 if GetThreatBetweenPositions( aiBrain, unitPos, closestairpad, nil, 'AntiAir' ) < 16 then
-
                     safePath = { closestairpad }
-                    reason = 'Direct'
-
                 else
-                    safePath, reason = returnpool.PlatoonGenerateSafePathToLOUD(aiBrain, returnpool, 'Air', unitPos, closestairpad, 16, 256)
+                    safePath = returnpool.PlatoonGenerateSafePathToLOUD(aiBrain, returnpool, 'Air', unitPos, closestairpad, 16, 256)
                 end
 
                 if not safePath then
-
                     safePath = { closestairpad }
-                    reason = 'Direct'
-
                 end
 
                 --- move the platoon 
                 returnpool.MoveThread = returnpool:ForkThread( returnpool.MovePlatoon, safePath, 'AttackFormation', false, 31)
 
                 if RefitDialog then
-                    LOG("*AI DEBUG "..aiBrain.Nickname.." "..returnpool.BuilderName.." moving to "..repr(closestairpad).." with path "..repr(safePath).." on tick "..GetGameTick() )
+                    LOG( dialog.." "..returnpool.BuilderName.." moving to "..repr(closestairpad).." with path "..repr(safePath).." on tick "..GetGameTick() )
                 end
 
                 -- wait for the movement orders to execute --
@@ -2343,14 +2369,10 @@ function AirUnitRefitThread( unit, aiBrain )
                 if aiBrain.RefuelPool and PlatoonExists(aiBrain, returnpool ) then
 
                     if RefitDialog then
-                        LOG("*AI DEBUG "..aiBrain.Nickname.." "..returnpool.BuilderName.." arrives at airpad - Assigned to RefuelPool on tick "..GetGameTick() )
+                        LOG( dialog.." "..returnpool.BuilderName.." arrives at airpad "..repr(closestairpad).." - Assigned to RefuelPool on tick "..GetGameTick() )
                     end
 
                     AssignUnitsToPlatoon( aiBrain, aiBrain.RefuelPool, {unit}, 'Support', '')
-
-                    if airpad then
-                        AirStagingThread( unit, airpad, aiBrain, RefitDialog )
-                    end
 
                 end
 
@@ -2360,20 +2382,19 @@ function AirUnitRefitThread( unit, aiBrain )
     end
 
     WaitTicks(2)
-    
-    --- this will trap units that didn't get to an airpad (ie. - transports, or no airpad)
-    --- and if an airpad appears during that, it will send them to it
+
+    --- this will trap units until they get to an airpad or are fully serviced (ie. - transports, or no airpad)
+    --- if an airpad appears during this trap, it will then be sent to it, thru the AirStagingThread
     while (not unit.Dead) and ( ( GetFuelRatio(unit) < fuellimit and GetFuelRatio(unit) != -1) or GetHealthPercent(unit) < healthlimit ) do
         
-        airpad          = false
-        closestairpad   = false
+        airpad = false
 
-        closestairpad, airpad = GetClosestAirpad( aiBrain, GetPosition(unit) )
+        airpad = GetClosestAirpad( closestairpad, filter )
 
-        if closestairpad then
+        if airpad then
             AirStagingThread( unit, airpad, aiBrain, RefitDialog )
         else
-            WaitTicks(11)
+            WaitTicks(31)
         end
 
     end
@@ -2382,7 +2403,7 @@ function AirUnitRefitThread( unit, aiBrain )
 	if not unit.Dead then
 
         if RefitDialog then
-            LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." leaves RefitThread on tick "..GetGameTick() )
+            LOG( dialog.." unit "..unit.Sync.id.." leaves RefitThread on tick "..GetGameTick() )
         end
 
         unit.InRefit = nil
@@ -2394,21 +2415,31 @@ function AirUnitRefitThread( unit, aiBrain )
 		if not LOUDENTITY( categories.TRANSPORTFOCUS, unit) or LOUDENTITY( categories.uea0203, unit ) then
 
             if RefitDialog then
-                LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." returns to Army Pool at tick "..GetGameTick() )
+                LOG( dialog.." unit "..unit.Sync.id.." returns to Army Pool at tick "..GetGameTick() )
             end
-
-			AssignUnitsToPlatoon( aiBrain, aiBrain.ArmyPool, {unit}, 'Unassigned', '' )
+            
+            if aiBrain.ArmyPool then
+                AssignUnitsToPlatoon( aiBrain, aiBrain.ArmyPool, {unit}, 'Unassigned', '' )
+            end
 			
-			DisperseUnitsToRallyPoints( aiBrain, {unit}, GetPosition(unit), false )
+            if aiBrain.BrainType != 'Human' then
+                DisperseUnitsToRallyPoints( aiBrain, {unit}, GetPosition(unit), false )
+            end
             
 		else
         
             if ScenarioInfo.TransportDialog or RefitDialog then
-                LOG("*AI DEBUG "..aiBrain.Nickname.." transport "..unit.EntityID.." leaving Refit thread")
+                LOG( dialog.." transport "..unit.EntityID.." leaving Refit thread")
             end
             
-			ForkThread( ReturnTransportsToPool, aiBrain, {unit}, true )
-            
+            if aiBrain.BrainType != 'Human' then
+                ForkThread( ReturnTransportsToPool, aiBrain, {unit}, true )
+            else
+                if aiBrain.ArmyPool then
+                    AssignUnitsToPlatoon( aiBrain, aiBrain.ArmyPool, {unit}, 'Unassigned', '' )
+                end
+            end
+
 		end
 
         unit.InRefit = nil
@@ -2420,8 +2451,16 @@ end
 --- this function is called when an airunit finds an airstage to go to
 function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
 
+    local dialog = "*AI DEBUG "..aiBrain.Nickname.." AirStaging "..unit.Sync.id
+    
     if RefitDialog then
-        LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." begins AirStagingThread at "..GetGameTick() )
+        LOG( dialog.." for airpad "..repr(airstage.Sync.id).." begins on tick "..GetGameTick() )
+    end
+
+    local stage = false
+    
+    if airstage and IsUnit(airstage) then
+        stage = GetPosition(airstage)
     end
 
     local EntityCategoryContains    = EntityCategoryContains
@@ -2430,11 +2469,10 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
     local IsUnitState               = IsUnitState
     local WaitTicks                 = WaitTicks
 
-    local stage = GetPosition(airstage)
-    
-    local unitpos, reason, safePath
+    local  safePath, unitpos
 
-	if (not airstage.Dead) and aiBrain.PathRequests then
+    --- move the unit to the airstage and order the attach
+	if airstage and (not airstage.Dead) and aiBrain.PathRequests then
 		
 		if not unit.Dead then
 
@@ -2446,7 +2484,7 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
 
                 if aiBrain.TransportPool.PlatoonGenerateSafePathToLOUD then
 
-                    safePath, reason = aiBrain.TransportPool.PlatoonGenerateSafePathToLOUD(aiBrain, unit.PlatoonHandle, 'Air', unitpos, stage, 20, 256)
+                    safePath = aiBrain.TransportPool.PlatoonGenerateSafePathToLOUD(aiBrain, unit.PlatoonHandle, 'Air', unitpos, stage, 20, 256)
 
                 end
 
@@ -2459,7 +2497,7 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
             if safePath and not unit.Dead then
 
                 if RefitDialog then
-                    LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." paths to airpad" )
+                    LOG( dialog.." paths to airpad at "..repr(stage) )
                 end
 
                 --- use path
@@ -2470,13 +2508,15 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
             else
 
                 if RefitDialog then
-                    LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." goes direct to airpad" )
+                    LOG( dialog.." direct to airpad at "..repr(stage) )
                 end
 
                 --- go direct -- possibly bad
                 IssueMove( {unit}, stage )
                 
             end
+            
+            WaitTicks(6)
 
             -- while underway to airstaging --
             while not (unit.Dead or airstage.Dead) and VDist2(unitpos[1],unitpos[3], stage[1],stage[3]) > 20 and (( GetFuelRatio(unit) < .85 and GetFuelRatio(unit) != -1) or GetHealthPercent(unit) < .85 ) do
@@ -2488,10 +2528,10 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
 			if not (unit.Dead or airstage.Dead) and (not unit:IsUnitState('Attached')) then
 
                 if RefitDialog then
-                    LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." ordered to attach to airpad "..airstage.Sync.id.." on tick "..GetGameTick() )
+                    LOG( dialog.." orders attach to airpad "..airstage.Sync.id.." on tick "..GetGameTick() )
                 end
 
-                safecall("Unable to IssueTransportLoad units are "..unit.Sync.id, IssueTransportLoad, {unit}, airstage )
+                safecall( dialog.." Unable to IssueTransportLoad units are "..unit.Sync.id, IssueTransportLoad, {unit}, airstage )
 
             end
 
@@ -2502,12 +2542,12 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
 	local waitcount = 0
 	
 	--- loop until unit attached, idle, dead or it's fixed itself
-	while (not unit.Dead) and (not airstage.Dead) do
+	while (not unit.Dead) do
      
         if unit.Attached then
 
             if RefitDialog then
-                LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." AirStaging reports ATTACHED on tick "..GetGameTick() )
+                LOG( dialog.." reports ATTACHED on tick "..GetGameTick() )
             end
         
             break
@@ -2516,20 +2556,19 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
 		if (( GetFuelRatio(unit) < 1.0 and GetFuelRatio(unit) != -1) or GetHealthPercent(unit) < 1.0) then
 
             if RefitDialog then
-                --ForkThread( FloatingEntityText, unit.EntityID, 'Cyc '..waitcount )
-                LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." AirStaging loading cycle "..waitcount.." at tick "..GetGameTick() )
+                LOG( dialog.." loading cycle "..waitcount.." at tick "..GetGameTick() )
             end
 
         else
 
             if RefitDialog then
-                LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." AirStaging reports REPAIRED NO ATTACH - aborting pad load on tick "..GetGameTick() )
+                LOG( dialog.." reports REPAIRED with NO ATTACH - aborting pad load on tick "..GetGameTick() )
             end
   
 			break
 		end
         
-        if (not unit.Attached) and (not unit.Dead) then
+        if airstage and (not unit.Attached) and (not unit.Dead) then
 
             --- taking a long time to get loaded -- try and reload again - or force unit into landing
             if waitcount == 21 and (not EntityCategoryContains( categories.CANNOTUSEAIRSTAGING, unit)) then
@@ -2542,7 +2581,7 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
                         waitcount = 22
 
                         if RefitDialog then
-                            LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." ordered 2ND attach to "..airstage.Sync.id.." on tick "..GetGameTick() )
+                            LOG( dialog.." orders 2ND attach to "..airstage.Sync.id.." on tick "..GetGameTick() )
                         end
                 
                         safecall("Unable to IssueTransportLoad units are "..unit.Sync.id, IssueTransportLoad, {unit}, airstage )
@@ -2560,19 +2599,25 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
                 IssueClearCommands( {unit} )
 
                 if RefitDialog then
-                    LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." AirStaging load TIMEOUT "..waitcount.." - will land instead on tick "..GetGameTick() )
+                    LOG( dialog.." load TIMEOUT "..waitcount.." - will land instead on tick "..GetGameTick() )
                 end
             end
             
+            WaitTicks(16)
+            
         end
 
-		WaitTicks( 15 )
+        -- if no airstage wait period doubled between checks
+        if not airstage then
+            WaitTicks( 16 )
+        end
+
         waitcount = waitcount + 1
         
 	end
 
 	--- get it off the airpad
-	if (not airstage.Dead) and (not unit.Dead) then
+	if airstage and not unit.Dead then
         
         waitcount = GetGameTick()
 
@@ -2584,7 +2629,7 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
         end
 
         if RefitDialog then
-            LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." AirStaging complete after "..(GetGameTick() - waitcount).." ticks - on tick "..GetGameTick() )
+            LOG( dialog.." complete after "..(GetGameTick() - waitcount).." ticks - on tick "..GetGameTick() )
         end 
 
         --- the unload is usually automatic so this is just a guard
@@ -2607,7 +2652,7 @@ function AirStagingThread( unit, airstage, aiBrain, RefitDialog )
         end
 
         if RefitDialog then
-            LOG("*AI DEBUG "..aiBrain.Nickname.." "..unit.Sync.id.." leaves AirStaging on tick "..GetGameTick() )
+            LOG( dialog.." leaves AirStaging on tick "..GetGameTick() )
         end
   
 	end	
