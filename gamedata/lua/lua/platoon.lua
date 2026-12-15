@@ -5780,6 +5780,8 @@ Platoon = Class(PlatoonMethods) {
         local platPos = GetPlatoonPosition(self)
 
 		local loclist = GetBasePerimeterPoints(aiBrain, location, radius, orientation, false, layer, patroltype)
+        
+        --LOG("*AI DEBUG "..aiBrain.Nickname.." loclist is "..repr(loclist))
 
         -- set up the patrol
 		for k,v in loclist do
@@ -5792,6 +5794,8 @@ Platoon = Class(PlatoonMethods) {
 					IssueFormPatrol( units, v, PlatoonFormation, 0)
 					
 				elseif not landunit then
+                
+                    --LOG("*AI DEBUG "..aiBrain.Nickname.." ordering patrol to "..repr(v))
 				
 					IssueFormPatrol( units, v, PlatoonFormation, 0)
 				end

@@ -3020,6 +3020,7 @@ end
 	--  otherwise, the points will be returned in a sequence of those closest to map centre first 
 	--  one is useful for patrol paths, the other for building positions at a base
 function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positionselection, layer, patroltype )
+
 	local OrientvalueFRONT
 
 	local GetDirectionInDegrees = import('/lua/utilities.lua').GetDirectionInDegrees
@@ -3062,7 +3063,7 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 	local Mx = ScenarioInfo.size[1]
 	local Mz = ScenarioInfo.size[2]	
     
-    --LOG("*AI DEBUG Orientation is "..repr(Orient))
+    ---LOG("*AI DEBUG "..aiBrain.Nickname.." Orientation is "..repr(Orient))
 	
 	if orientation then
 	
@@ -3263,11 +3264,16 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 
                 end
 			
-				locList[counter+1] = { LOUDCEIL(location[1] + x), GetSurfaceHeight(location[1] + x, location[3] + y), LOUDCEIL(location[3] + y) }
+				locList[counter+1] = { LOUDCEIL(location[1] + x), LOUDFLOOR(GetSurfaceHeight(location[1] + x, location[3] + y)), LOUDCEIL(location[3] + y) }
 				counter = counter + 1
+                
+                ---LOG("*AI DEBUG "..aiBrain.Nickname.." x is "..x.."  y is "..y )
+                ---LOG("*AI DEBUG "..aiBrain.Nickname.." added "..repr(locList[counter]).." counter is "..counter)
 			end
 		end
 	end
+    
+    ---LOG("*AI DEBUG "..aiBrain.Nickname.." locList is "..repr(locList))
 
     local x,z
     
@@ -3276,12 +3282,16 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 	-- REAR will have all point that DO match the OrientvalueREAR (3 points)
 	-- otherwise we keep all 12 generated points
 	if orientation == 'FRONT' or orientation == 'REAR' then
+    
+        ---LOG("*AI DEBUG "..aiBrain.Nickname.." filtering locList for "..orientation.." orientation")
 		
 		local filterList = {}
 
 		counter = 0
 
 		for k,v in locList do
+        
+            ---LOG("*AI DEBUG "..aiBrain.Nickname.." reading locList "..k.." value is "..repr(v))
 
 			x = v[1]
 			z = v[3]
@@ -3311,23 +3321,28 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 
 		locList = filterList
 	end
+    
+    if Orient then
 	
-	-- sort the points from front to rear based upon orientation
-	if Orient == 'N' then
+        -- sort the points from front to rear based upon orientation
+        if Orient == 'N' then
 		LOUDSORT(locList, function(a,b) return a[3] < b[3] end)
 	elseif Orient == 'S' then
 		LOUDSORT(locList, function(a,b) return a[3] > b[3] end)
 	elseif Orient == 'E' then 
 		LOUDSORT(locList, function(a,b) return a[1] > b[1] end)
 	elseif Orient == 'W' then
-		LOUDSORT(locList, function(a,b) return a[1] < b[1] end)
-	end
-
-	local sortedList = {}
+            LOUDSORT(locList, function(a,b) return a[1] < b[1] end)
+        end
+    
+        ---LOG("*AI DEBUG "..aiBrain.Nickname.." the "..repr(Orient).." orientation sorted locList is "..repr(locList))
+    end
 	
 	if not locList[1] then
 		return {} 
 	end
+
+	local sortedList = {}
 	
 	-- Originally I always did this and it worked just fine but I want
 	-- to find a way to get the AI to rotate templated builds so I need
@@ -3341,25 +3356,33 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 		local lastX = Mx* 0.5
 		local lastZ = Mz* 0.5
 		
-		local lowest
-        local czX, czZ, pos, distance, key
+        local distance, key, lowest, pos
 	
 		if patroltype or layer == 'Air' then
 			lastX = location[1]
 			lastZ = location[3]
 		end
+        
+        ---LOG("*AI DEBUG "..aiBrain.Nickname.." setting patrol positions around "..repr(location))
 	
 		-- Sort points by distance from (lastX, lastZ) - map centre
 		-- or if patrol or 'Air', then from the provided location
 		for i = 1, counter do
+        
+            lowest = 99999999
 		
 			for k, v in locList do
+            
+                ---LOG("*AI DEBUG "..aiBrain.Nickname.." reading locList value "..repr(v))
+
 				x = v[1]
 				z = v[3]
 				
 				distance = VDist2Sq(lastX, lastZ, x, z)
+                
+                ---LOG("*AI DEBUG "..aiBrain.Nickname.." lowest is "..repr(lowest).." distance from "..lastX..","..lastZ.." is "..distance)
 				
-				if not lowest or distance < lowest then
+				if distance < lowest then
 					key     = k
 					lowest  = distance
 					pos     = v
@@ -3369,6 +3392,8 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 			if not pos then
 				return {} 
 			end
+            
+            ---LOG("*AI DEBUG "..aiBrain.Nickname.." adding "..repr(pos).." to sorted list")
 		
 			sortedList[i] = pos
 			
@@ -3383,6 +3408,8 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 	else
 		sortedList = locList
 	end
+    
+    ---LOG("*AI DEBUG "..aiBrain.Nickname.." sortedList is "..repr(sortedList))
 
 	-- pick a specific position
 	if positionselection then
@@ -3392,7 +3419,6 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 		end
 
 	end
-
 
 	return sortedList, Orient, positionselection
 end
