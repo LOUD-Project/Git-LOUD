@@ -14,6 +14,7 @@ local NotPrimaryBase = function( self,aiBrain,manager)
 	return 720, true
 end
 
+local HaveGreaterThanUnitsWithCategoryAndAlliance   = import(UCBC).HaveGreaterThanUnitsWithCategoryAndAlliance
 local PlatoonCategoryCountAroundPosition    = moho.platoon_methods.PlatoonCategoryCountAroundPosition
 
 local AIRSCOUT      = categories.AIR * categories.SCOUT
@@ -21,6 +22,7 @@ local AIRBOMBER     = categories.HIGHALTAIR * categories.BOMBER
 local AIRFIGHTER    = categories.HIGHALTAIR * categories.ANTIAIR
 local AIRGUNSHIP    = categories.AIR * categories.GROUNDATTACK
 local AIRTORPEDO    = categories.HIGHALTAIR * categories.ANTINAVY
+local AIRTRANSPORT  = categories.TRANSPORTFOCUS - categories.TECH1
 local AIRT4         = categories.AIR * categories.EXPERIMENTAL
 
 -- These are the standard air scout patrols around all bases 
@@ -1016,7 +1018,7 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Bombers', BuildersRestriction
 
 BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestriction = 'AIRFIGHTERS', BuildersType = 'PlatoonFormBuilder',
     
-    -- upto 16 ASF for local air defense
+    -- upto 24 ASF for local air defense
     Builder {BuilderName = 'Hunt Fighters Defensive',
 	
         PlatoonTemplate = 'FighterAttack Small',
@@ -1037,7 +1039,7 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
 
         end,
         
-        InstanceCount = 4,
+        InstanceCount = 3,
 		
         BuilderConditions = {
 			{ UCBC, 'PoolGreaterAtLocation', { 'LocationType', 1, AIRFIGHTER }},
@@ -1052,7 +1054,7 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
 			
 			LocationType = 'LocationType',
 			
-            MergeLimit = 16,
+            MergeLimit = 24,
 			
             MissionTime = 80,
 			
@@ -1066,7 +1068,7 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
         BuilderType = 'Any',
     },
 
-    -- upto 16 ASF for hunting air scouts - short duration
+    -- hunting air scouts - short duration
     Builder {BuilderName = 'Hunt Fighters Defensive - Intel First',
 	
         PlatoonTemplate = 'FighterAttack Small',
@@ -1091,20 +1093,20 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
 		
         BuilderConditions = {
             { LUTL, 'AirStrengthRatioGreaterThan', { 1 } },
-			{ LUTL, 'HaveGreaterThanUnitsWithCategoryAndAlliance', { 0, categories.AIR * categories.INTELLIGENCE, 'Enemy' }},
+			{ LUTL, 'HaveGreaterThanUnitsWithCategoryAndAlliance', { 2, categories.AIR * categories.INTELLIGENCE, 'Enemy' }},
 
 			{ UCBC, 'PoolGreaterAtLocation', { 'LocationType', 1, AIRFIGHTER }},
         },
 		
         BuilderData = {
-			DistressRange           = 150,
+			DistressRange           = 200,
             DistressReactionTime    = 3,            
 			DistressTypes           = 'Air',
 			DistressThreshold       = 3,
 
 			LocationType = 'LocationType',
 			
-            MergeLimit = 4,
+            MergeLimit = 12,
 			
             MissionTime = 60,
 			
@@ -1118,7 +1120,7 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
         BuilderType = 'Any',
     },
 
-    -- upto 16 ASF for hunting Transports - short duration
+    -- hunting Transports - short duration
     Builder {BuilderName = 'Hunt Fighters Defensive - Transport First',
 	
         PlatoonTemplate = 'FighterAttack Small',
@@ -1129,13 +1131,19 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
 		
 		PlatoonAIPlan = 'AttackForceAI',		
 		
-        Priority = 700,
+        Priority = 710,
 
 		PriorityFunction = function(self, aiBrain, manager)
             
             if PlatoonCategoryCountAroundPosition( aiBrain.ArmyPool, AIRFIGHTER, manager.Location, manager.Radius ) < 2 then 
                 return 10, true
-            end  
+            end
+
+            if HaveGreaterThanUnitsWithCategoryAndAlliance( aiBrain, 3, AIRTRANSPORT,'Enemy') then
+                return self.Priority + 10, true
+            end
+            
+            return self.Priority, true
 
         end,
 
@@ -1143,24 +1151,22 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
 		
         BuilderConditions = {
             { LUTL, 'AirStrengthRatioGreaterThan', { 1 } },
-			{ LUTL, 'HaveGreaterThanUnitsWithCategoryAndAlliance', { 0, categories.TRANSPORTFOCUS, 'Enemy' }},
-
-			{ UCBC, 'PoolGreaterAtLocation', { 'LocationType', 1, AIRFIGHTER }},
+			{ LUTL, 'HaveGreaterThanUnitsWithCategoryAndAlliance', { 2, AIRTRANSPORT, 'Enemy' }},
         },
 		
         BuilderData = {
-			DistressRange           = 150,
+			DistressRange           = 240,
             DistressReactionTime    = 3,            
 			DistressTypes           = 'Air',
 			DistressThreshold       = 3,
 			
 			LocationType = 'LocationType',
 			
-            MergeLimit = 4,
+            MergeLimit = 24,
 			
-            MissionTime = 60,
+            MissionTime = 72,
 			
-            PrioritizedCategories = { categories.TRANSPORTFOCUS, categories.AIR * categories.INTELLIGENCE },
+            PrioritizedCategories = { categories.TRANSPORTFOCUS, categories.AIR * categories.INTELLIGENCE, categories.AIR },
 			
 			SearchRadius = 60,	
 			
@@ -1170,7 +1176,7 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
         BuilderType = 'Any',
     },
 
-	-- medium sized group for close targets and distress response
+	-- upto 36 ASF for close targets and distress response
     -- operates only from a PRIMARY BASE - Land or Naval   
     Builder {BuilderName = 'Hunt Fighters Local',
 	
@@ -1192,25 +1198,25 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
 
         end,
         
-        InstanceCount = 4,
+        InstanceCount = 3,
 
         BuilderConditions = {
 			{ UCBC, 'PoolGreaterAtLocation', { 'LocationType', 17, AIRFIGHTER }},
         },
 		
         BuilderData = {
-			DistressRange = 220,
+			DistressRange = 250,
             DistressReactionTime = 3,
 			DistressTypes = 'Air',
 			DistressThreshold = 3,
 			
 			LocationType = 'LocationType',
 			
-            MergeLimit = 26,
+            MergeLimit = 48,
 			
             MissionTime = 120,
 			
-            PrioritizedCategories = { categories.AIR * categories.GROUNDATTACK, categories.AIR - categories.INTELLIGENCE - categories.TRANSPORTFOCUS},
+            PrioritizedCategories = { categories.AIR * categories.GROUNDATTACK, categories.AIR - categories.INTELLIGENCE - categories.TRANSPORTFOCUS, categories.AIR},
 			
 			SearchRadius = 65,
 			
@@ -1220,7 +1226,7 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
         BuilderType = 'Any',
     },
 
-	-- large group for most targets on 20k maps and distress response 
+	-- upto 54 ASF for most targets on 20k+ maps and distress response 
     -- operates only from a PRIMARY BASE - Land or Naval	    
     Builder {BuilderName = 'Hunt Fighters Large',
 	
@@ -1256,11 +1262,11 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
             
 			LocationType = 'LocationType',
             
-            MergeLimit = 48,
+            MergeLimit = 64,
             
-            MissionTime = 135,
+            MissionTime = 144,
             
-            PrioritizedCategories = { categories.AIR * categories.EXPERIMENTAL, categories.AIR * categories.GROUNDATTACK, categories.AIR - categories.INTELLIGENCE - categories.TRANSPORTFOCUS },
+            PrioritizedCategories = { categories.AIR * categories.EXPERIMENTAL, categories.AIR * categories.GROUNDATTACK, categories.AIR - categories.INTELLIGENCE - categories.TRANSPORTFOCUS, categories.AIR },
             
 			SearchRadius = 72,
             
@@ -1275,7 +1281,7 @@ BuilderGroup {BuilderGroupName = 'Air Formations - Fighters', BuildersRestrictio
 	
         PlatoonTemplate = 'FighterReinforce',
         
-		PlatoonAddFunctions = { {BHVR, 'BroadcastPlatoonPlan'}, },
+		PlatoonAddPlans = { 'PlatoonCallForHelpAI','DistressResponseAI' },
 		
         InstanceCount = 2,
         

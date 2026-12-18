@@ -12,7 +12,7 @@ local TORPBOMBER = categories.HIGHALTAIR * categories.ANTINAVY - categories.EXPE
 
 PlatoonTemplate { Name = 'FighterAttack Small',
     GlobalSquads = {
-        { AIRFIGHTER - categories.EXPERIMENTAL, 2, 12, 'Unassigned', 'AttackFormation' },
+        { AIRFIGHTER - categories.EXPERIMENTAL, 2, 24, 'Unassigned', 'AttackFormation' },
     }
 }
 PlatoonTemplate { Name = 'FighterAttack',
@@ -22,14 +22,14 @@ PlatoonTemplate { Name = 'FighterAttack',
 }
 PlatoonTemplate { Name = 'FighterAttack Large',
     GlobalSquads = {
-        { AIRFIGHTER - categories.EXPERIMENTAL, 24, 48, 'Unassigned', 'AttackFormation' },
+        { AIRFIGHTER - categories.EXPERIMENTAL, 24, 54, 'Unassigned', 'AttackFormation' },
     }
 }
 
 PlatoonTemplate { Name = 'FighterReinforce',
     Plan = 'ReinforceAirAI',	-- to either land or sea bases
     GlobalSquads = {
-        { AIRFIGHTER, 3, 45, 'Attack', 'none' },
+        { AIRFIGHTER, 3, 54, 'Attack', 'none' },
 		{ AIRSCOUT, 0, 4, 'Support', 'none' }, 
     }
 }
