@@ -7292,7 +7292,8 @@ Platoon = Class(PlatoonMethods) {
 
 			repeat
 				WaitTicks(50)
-			until eng.Dead or (not eng.AssistPlatoon) or GetFractionComplete(beingBuilt) == 1 or BeenDestroyed(beingBuilt)
+			-- BeenDestroyed first: GetFractionComplete on a destroyed unit is a Lua error
+			until eng.Dead or (not eng.AssistPlatoon) or BeenDestroyed(beingBuilt) or GetFractionComplete(beingBuilt) == 1
 		end
         
         if not eng.Dead then
