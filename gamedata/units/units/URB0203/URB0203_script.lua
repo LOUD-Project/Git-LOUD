@@ -36,11 +36,18 @@ URB0203 = Class(CSeaFactoryUnit) {
     end,
     
     StopArmsMoving = function(self)
+
         CSeaFactoryUnit.StopArmsMoving(self)
-        self.ArmSlider1:SetGoal(0, 0, 0)
-        self.ArmSlider1:SetSpeed(40)
-        self.ArmSlider2:SetGoal(0, 0, 0)
-        self.ArmSlider2:SetSpeed(40)
+
+        if self.ArmSlider1 then
+            self.ArmSlider1:SetGoal(0, 0, 0)
+            self.ArmSlider1:SetSpeed(40)
+        end
+
+        if self.ArmSlider2 then
+            self.ArmSlider2:SetGoal(0, 0, 0)
+            self.ArmSlider2:SetSpeed(40)
+        end
     end,
 }
 
