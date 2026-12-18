@@ -33,7 +33,7 @@ BaseBuilderTemplate {
 		'Engineer Base Defense Construction - Picket Line',
 		'Engineer T4 Shield Construction',
         'Engineer Misc Construction',
-		'Engineer Mass Point Defense Construction',
+		--'Engineer Mass Point Defense Construction',
 		'Engineer Artillery Construction T3',
 		'Engineer Artillery Construction T4',
         'Engineer Optics Construction',        

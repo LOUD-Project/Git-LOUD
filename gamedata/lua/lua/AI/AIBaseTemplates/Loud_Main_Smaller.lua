@@ -39,7 +39,7 @@ BaseBuilderTemplate {
 
 		'Engineer T4 Shield Construction',
         'Engineer Misc Construction - Small',
-   		'Engineer Mass Point Defense Construction',
+   		--'Engineer Mass Point Defense Construction',
       
         # ==== LAND UNIT BUILDERS ==== #
 		'Factory Production Land',
