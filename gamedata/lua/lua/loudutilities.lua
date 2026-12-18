@@ -1675,20 +1675,21 @@ end
 -- This function determines which base is closest to the primary
 -- attack planner goal and sets the flag on that base
 function SetPrimarySeaAttackBase( aiBrain )
-    
+
+    while aiBrain.AttackPlan.Pending do
+        WaitTicks(21)
+    end
+  
     if aiBrain.NumBasesNaval < 1 then
         aiBrain.PrimarySeaAttackBase = false
         return
     end
  
     local AttackPlanDialog      = ScenarioInfo.AttackPlanDialog or false
-
     local dialog = "*AI DEBUG "..aiBrain.Nickname.." SetPrimarySeaAttackBase"
 
-    while aiBrain.AttackPlan.Pending do
-        WaitTicks(21)
-    end
-   
+    aiBrain.DrawNavalPath = false
+
     local GetClosestPathNode    = import('/lua/ai/aiattackutilities.lua').GetClosestPathNodeInRadiusByLayer
     
     local pathingtype = 'Water'
@@ -1704,15 +1705,17 @@ function SetPrimarySeaAttackBase( aiBrain )
         local PlatoonGenerateSafePathToLOUD = import('/lua/platoon.lua').Platoon.PlatoonGenerateSafePathToLOUD
 
         -- this is almost always a land position so it's not really valid for the sea attack base
-        -- locate the closest water path marker to this position (within 300+ based on map size)
-        local reason, goal, distance = GetClosestPathNode( aiBrain.AttackPlan.Goal, pathingtype, 300 + (ScenarioInfo.IMAPSize/2) )
+        -- locate the closest water path marker to this position (within 360+ based on map size)
+        -- if we cannot find a Water node within that range, we'll fall back to Amphibious markers
+        local reason, goal, distance = GetClosestPathNode( aiBrain.AttackPlan.Goal, pathingtype, 360 + (ScenarioInfo.IMAPSize/2) )
         
         if not goal then
         
             if AttackPlanDialog then
-                LOG( dialog.." fails to find WATER node at "..repr(300 + (ScenarioInfo.IMAPSize/2)).." - closest is "..distance.." trying AMPHIBIOUS")
-                pathingtype = 'Amphibious'
+                LOG( dialog.." fails to find WATER node at "..repr(360 + (ScenarioInfo.IMAPSize/2)).." - closest is "..distance.." trying AMPHIBIOUS")
             end
+            
+            pathingtype = 'Amphibious'
             
             reason, goal, distance = GetClosestPathNode( aiBrain.AttackPlan.Goal, pathingtype )
         end
@@ -1741,20 +1744,22 @@ function SetPrimarySeaAttackBase( aiBrain )
                 pathlength = 0
                 
                 if AttackPlanDialog then
-                    LOG( dialog.." checking path from "..repr(v.Position).." to "..repr(goal).." on tick "..GetGameTick())
+                    LOG( dialog.." checking "..pathingtype.." path from "..repr(v.Position).." to "..repr(goal).." on tick "..GetGameTick())
                 end
 			
 				-- here is the distance calculation based on Water movement
-                path,reason,pathlength = PlatoonGenerateSafePathToLOUD( aiBrain, 'FindPrimarySeaAttackPlanner'..v.BaseName, pathingtype, v.Position, goal, 10000, 256)
-
-                if AttackPlanDialog then
-                    LOG( dialog.." using "..pathingtype.." path "..repr(path).." on tick "..GetGameTick())
-                end
+                path,reason,pathlength = PlatoonGenerateSafePathToLOUD( aiBrain, 'FindPrimarySeaAttackPlanner'..v.BaseName, pathingtype, v.Position, goal, 7500, 360)
 
                 if path then
+                
+                    if AttackPlanDialog then
+                        LOG( dialog.." "..pathingtype.." path from "..repr(v.BaseName).." length is "..pathlength)
+                    end
 
                     if ScenarioInfo.DisplayAttackPlans and GetFocusArmy() == aiBrain.ArmyIndex then
-                        ForkThread( DrawPath, v.Position, path, goal, '0099dd' )
+                        aiBrain.DrawNavalPath = aiBrain:ForkThread( DrawPath, v.Position, path, goal, '00a9dd' )
+                    else
+                        aiBrain.DrawNavalPath = false
                     end
                 
                     Bases[counter+1] = { BaseName = v.BaseName, Distance = pathlength, Position = v.Position, Reason = reason }
@@ -1794,9 +1799,9 @@ function SetPrimarySeaAttackBase( aiBrain )
             LOG( dialog.." Current goal distance is "..repr(currentgoaldistance).." to "..repr(goal) )
             LOG( dialog.." Sea Bases are "..repr(Bases) )
         end
-		
-        -- a new base must be 10% closer then the existing one -- or don't change --
-        if (currentgoaldistance and Bases[1].Distance < (currentgoaldistance * 0.9)) or LOUDGETN(Bases) == 1 then
+
+        -- a new base must be 1/2 an IMAP block closer then the existing one -- or don't change --
+        if (currentgoaldistance and Bases[1].Distance < (currentgoaldistance - (ScenarioInfo.IMAPSize/2))) or LOUDGETN(Bases) == 1 then
         
             -- make the closest one the Primary
             Primary = Bases[1].BaseName
@@ -1826,6 +1831,10 @@ function SetPrimarySeaAttackBase( aiBrain )
 
                     -- if this is NOT already the current primary Sea Attack Base
                     if not aiBrain.LastPrimarySeaAttackBase or aiBrain.LastPrimarySeaAttackBase != aiBrain.PrimarySeaAttackBase then
+                    
+                        if AttackPlanDialog then
+                            LOG( dialog.." "..repr(aiBrain.PrimarySeaAttackBase).." is now the Primary Sea Attack Base")
+                        end
 
                         -- reset the tasks with Priority Functions at this PFM
                         builderManager:ForkThread( ResetPFMTasks, aiBrain )
@@ -1845,7 +1854,9 @@ function SetPrimarySeaAttackBase( aiBrain )
             end
            
         else
-            --LOG("*AI DEBUG "..aiBrain.Nickname.." "..repr(aiBrain.PrimarySeaAttackBase).." remains the Primary Sea Attack Base")            
+            if AttackPlanDialog then
+                LOG( dialog.." "..repr(aiBrain.PrimarySeaAttackBase).." remains the Primary Sea Attack Base")
+            end
         end
 
     else
@@ -3326,12 +3337,12 @@ function GetBasePerimeterPoints( aiBrain, location, radius, orientation, positio
 	
         -- sort the points from front to rear based upon orientation
         if Orient == 'N' then
-		LOUDSORT(locList, function(a,b) return a[3] < b[3] end)
-	elseif Orient == 'S' then
-		LOUDSORT(locList, function(a,b) return a[3] > b[3] end)
-	elseif Orient == 'E' then 
-		LOUDSORT(locList, function(a,b) return a[1] > b[1] end)
-	elseif Orient == 'W' then
+            LOUDSORT(locList, function(a,b) return a[3] < b[3] end)
+        elseif Orient == 'S' then
+            LOUDSORT(locList, function(a,b) return a[3] > b[3] end)
+        elseif Orient == 'E' then 
+            LOUDSORT(locList, function(a,b) return a[1] > b[1] end)
+        elseif Orient == 'W' then
             LOUDSORT(locList, function(a,b) return a[1] < b[1] end)
         end
     
@@ -7563,15 +7574,17 @@ function RecheckHiPriTarget( aiBrain, targetlocation, targetclass, nulrange, Ent
 end
 
 
-function DrawPath ( origin, path, destination, overridecolor )
+function DrawPath ( aiBrain, origin, path, destination, overridecolor )
 
     if not path then
         return
     end
- 
-    for i = 0, 300 do
     
-        local lastpoint = LOUDCOPY(origin)
+    local lastpoint
+ 
+    while aiBrain.DrawNavalPath do
+    
+        lastpoint = LOUDCOPY(origin)
         
         for _, v in path do
             DrawLinePop( lastpoint, v, overridecolor or 'ffffff' )
@@ -7580,7 +7593,7 @@ function DrawPath ( origin, path, destination, overridecolor )
         
         DrawLinePop( lastpoint, destination, 'ff0000' )
         
-        WaitTicks(2)
+        WaitTicks(4)
     end
 end
 
