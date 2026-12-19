@@ -960,6 +960,8 @@ StructureUnit = Class(Unit) {
 
     StopUpgradeEffects = function(self, unitBeingBuilt)
         unitBeingBuilt:ShowBone(0, true)
+        -- ShowBone shows every bone again, also the ones hidden on land (Floatation)
+        unitBeingBuilt:HideLandBones()
     end,
 
     OnKilled = function(self, instigator, type, overkillRatio)
