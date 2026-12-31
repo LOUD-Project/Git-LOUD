@@ -28,9 +28,13 @@ UEB0103 = Class(TSeaFactoryUnit) {
     end,
     
     StopArmsMoving = function(self)
+
         TSeaFactoryUnit.StopArmsMoving(self)
-        self.ArmSlider:SetGoal(0, 0, 0)
-        self.ArmSlider:SetSpeed(40)
+
+        if self.ArmSlider then
+            self.ArmSlider:SetGoal(0, 0, 0)
+            self.ArmSlider:SetSpeed(40)
+        end
     end,
 
 }
