@@ -1009,7 +1009,9 @@ function CreateCybranBuildBeams( builder, unitBeingBuilt, BuildEffectBones, Buil
             -- it gets attached to the unit when not building
             projectile:DetachFrom()
             projectile.Detached = true
-            
+
+            LOUDWARP( projectile, GetPosition(unitBeingBuilt) )
+
             -- create the build beam - attach to the BuildBone - and the permanent projectile
             TrashAdd( projectile.BuildEffectsBag, LOUDATTACHBEAMENTITY(builder, BuildBone, projectile, -1, army,'/effects/emitters/build_beam_02_emit.bp' ))
 
