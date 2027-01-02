@@ -1,0 +1,19 @@
+Four additional factions (optional user mod)
+============================================
+
+Kryth, Vorath, Terraner and Thyrax are four extra playable factions made for LOUD. They are not part of LOUD.
+
+Source, pictures and download:  https://github.com/huppiflupp/loud-kryth-vorath
+
+Installation
+- Download KrythVorath.scd (about 1.7 GB) from the latest release.
+- Put the file, unchanged, into LOUD/usermods.
+- The factions appear in the faction list of the lobby. To remove them, delete the file.
+
+Good to know
+- Without unit mods the factions have about as many units as the original four. With BlackOps, BrewLAN, Total Mayhem etc.
+  more units become available, in step with what those mods add to the original factions.
+- The LOUD AI can play them.
+- Multiplayer is untested. Every player needs the same version of the file.
+- Balance has only been checked roughly.
+- The author does not provide regular support.
